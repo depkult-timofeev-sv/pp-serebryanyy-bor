@@ -11,6 +11,7 @@
         <link rel="stylesheet" href="css/qgis2web.css">
         <link rel="stylesheet" href="css/fontawesome-all.min.css">
         <link rel="stylesheet" href="css/leaflet.photon.css">
+		<link rel="stylesheet" href="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.css" />
         <link rel="stylesheet" href="./custom_code/custom.css">
         <style>
         html, body, #map {
@@ -65,6 +66,7 @@
         <script src="js/labelgun.min.js"></script>
         <script src="js/labels.js"></script>
         <script src="js/leaflet.photon.js"></script>
+		<script src="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.js"></script>
         <script src="data/_1.js"></script>
         <script src="data/_2.js"></script>
         <script src="data/_3.js"></script>
@@ -953,7 +955,7 @@ map.whenReady(function() {
                '<tr><td colspan="2"><strong>МОЛ</strong><br />' + (p['МОЛ'] || '') + '</td></tr></table>';
     }
 
-    // --- 4. Логика отображения подсказок ---
+        // --- 4. Логика отображения подсказок ---
     searchInput.addEventListener('input', function() {
         var query = this.value.toLowerCase().trim();
         suggestionsBox.innerHTML = ''; // Очищаем старые подсказки
@@ -1004,7 +1006,6 @@ map.whenReady(function() {
                 var props = layer.feature.properties;
                 var searchField = props['Search_Field'] || ''; 
                 
-                // Ищем точное совпадение или включение (как было раньше)
                 if (searchField.toLowerCase().includes(query.toLowerCase())) {
                     found = true;
                     
@@ -1019,7 +1020,6 @@ map.whenReady(function() {
                         if (layer.getPopup()) layer.unbindPopup();
                         layer.bindPopup(popupHtml, { maxHeight: 400 }).openPopup();
                         
-                        // Центрирование попапа
                         setTimeout(function() {
                             if (layer.getPopup()) {
                                 var popupBounds = layer.getPopup().getBounds();
@@ -1036,33 +1036,34 @@ map.whenReady(function() {
         if (!found) alert('Объект не найден');
     }
 
-    // Обработчик Enter (на случай, если пользователь не выбрал подсказку, а нажал Enter)
+    // Обработчик Enter
     searchInput.addEventListener('keypress', function(e) {
         if (e.key === 'Enter') {
-            suggestionsBox.style.display = 'none'; // Скрываем подсказки
+            suggestionsBox.style.display = 'none';
             doSearch(this.value);
         }
     });
-});
-	    // --- ДОБАВЛЯЕМ КНОПКУ МОЕ МЕСТОПОЛОЖЕНИЕ ---
+
+    // --- ДОБАВЛЯЕМ КНОПКУ МОЕ МЕСТОПОЛОЖЕНИЕ (теперь в правильном месте!) ---
     var locateControl = L.control.locate({
-        position: 'topleft', // Позиция: слева сверху
-        drawCircle: true,    // Показывать круг точности
-        follow: true,        // Следовать за пользователем при движении
-        setView: 'untilPan', // Центрировать карту при первом клике
-        keepCurrentZoomLevel: true, // Не менять зум при центрировании
+        position: 'topleft',
+        drawCircle: true,
+        follow: true,
+        setView: 'untilPan',
+        keepCurrentZoomLevel: true,
         locateOptions: {
-            enableHighAccuracy: true // Включить GPS на телефоне (точнее)
+            enableHighAccuracy: true
         },
         strings: {
             title: "Найти мое местоположение",
             popup: "Вы находитесь в пределах {distance} {unit} от этой точки",
             outsideMapBoundsMsg: "Вы находитесь за пределами карты"
         },
-        icon: 'fa fa-location-arrow', // Иконка (стрелочка)
-        iconLoading: 'fa fa-spinner fa-spin' // Иконка загрузки
+        icon: 'fa fa-location-arrow',
+        iconLoading: 'fa fa-spinner fa-spin'
     }).addTo(map);
-    // -------------------------------------------
-</script>
+    // -------------------------------------------------------------------------
 
+}); // <-- Эта скобка теперь в самом конце, закрывает map.whenReady
+</script>
 </html>
