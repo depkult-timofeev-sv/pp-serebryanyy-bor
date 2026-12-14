@@ -1044,6 +1044,25 @@ map.whenReady(function() {
         }
     });
 });
+	    // --- ДОБАВЛЯЕМ КНОПКУ МОЕ МЕСТОПОЛОЖЕНИЕ ---
+    var locateControl = L.control.locate({
+        position: 'topleft', // Позиция: слева сверху
+        drawCircle: true,    // Показывать круг точности
+        follow: true,        // Следовать за пользователем при движении
+        setView: 'untilPan', // Центрировать карту при первом клике
+        keepCurrentZoomLevel: true, // Не менять зум при центрировании
+        locateOptions: {
+            enableHighAccuracy: true // Включить GPS на телефоне (точнее)
+        },
+        strings: {
+            title: "Найти мое местоположение",
+            popup: "Вы находитесь в пределах {distance} {unit} от этой точки",
+            outsideMapBoundsMsg: "Вы находитесь за пределами карты"
+        },
+        icon: 'fa fa-location-arrow', // Иконка (стрелочка)
+        iconLoading: 'fa fa-spinner fa-spin' // Иконка загрузки
+    }).addTo(map);
+    // -------------------------------------------
 </script>
 
 </html>
