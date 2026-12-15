@@ -10,6 +10,7 @@
         <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
         <link rel="stylesheet" href="css/qgis2web.css">
         <link rel="stylesheet" href="css/fontawesome-all.min.css">
+        <link rel="stylesheet" href="css/leaflet-search.css">
         <link rel="stylesheet" href="css/leaflet.photon.css">
         <link rel="stylesheet" href="./custom_code/custom.css">
         <style>
@@ -36,19 +37,20 @@
         <script src="js/labelgun.min.js"></script>
         <script src="js/labels.js"></script>
         <script src="js/leaflet.photon.js"></script>
+<<<<<<< HEAD
+=======
+        <script src="js/leaflet-search.js"></script>
+        <script src="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.js"></script>
+>>>>>>> f9ffb9b3d7307ef3d69ff2d3912478b5bae4649d
         <script src="data/_1.js"></script>
-        <script src="data/_2.js"></script>
-        <script src="data/_3.js"></script>
-        <script src="data/_4.js"></script>
-        <script src="data/_5.js"></script>
-        <script src="data/_6.js"></script>
-        <script src="data/_7.js"></script>
-        <script src="data/_8.js"></script>
-        <script src="data/_9.js"></script>
         <script>
         var map = L.map('map', {
             zoomControl:false, maxZoom:28, minZoom:1
+<<<<<<< HEAD
         }).fitBounds([[55.7774946400631,37.417138316846525],[55.78605818041203,37.44662639775001]]);
+=======
+        }).fitBounds([[55.6213363100851,37.44956908719144],[55.643826811504184,37.52671875460543]]);
+>>>>>>> f9ffb9b3d7307ef3d69ff2d3912478b5bae4649d
         var hash = new L.Hash(map);
         map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
         var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
@@ -141,6 +143,10 @@
         });
         layer_OpenStreetMap_0;
         map.addLayer(layer_OpenStreetMap_0);
+<<<<<<< HEAD
+=======
+
+>>>>>>> f9ffb9b3d7307ef3d69ff2d3912478b5bae4649d
         function pop__1(feature, layer) {
             var popupContent = '<table>\
                     <tr>\
@@ -159,6 +165,7 @@
                         <td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
+<<<<<<< HEAD
                         <td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
                     </tr>\
                     <tr>\
@@ -166,6 +173,9 @@
                     </tr>\
                     <tr>\
                         <td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+=======
+                        <td class="visible-with-data" id="Фото" colspan="2"><strong>Фото</strong><br />' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+>>>>>>> f9ffb9b3d7307ef3d69ff2d3912478b5bae4649d
                     </tr>\
                     <tr>\
                         <td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
@@ -190,6 +200,7 @@
                 weight: 1,
                 fill: true,
                 fillOpacity: 1,
+<<<<<<< HEAD
                 fillColor: 'rgba(190,178,151,1.0)',
                 interactive: true,
             }
@@ -761,6 +772,28 @@
 			});
 			layer.bindPopup(content, { maxHeight: 400 });
         }
+=======
+                fillColor: 'rgba(196,60,57,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane__1');
+        map.getPane('pane__1').style.zIndex = 401;
+        map.getPane('pane__1').style['mix-blend-mode'] = 'normal';
+        var layer__1 = new L.geoJson(json__1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json__1',
+            layerName: 'layer__1',
+            pane: 'pane__1',
+            onEachFeature: pop__1,
+            pointToLayer: function (feature, latlng) {
+                return L.circleMarker(latlng, style__1_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer__1);
+        map.addLayer(layer__1);
+>>>>>>> f9ffb9b3d7307ef3d69ff2d3912478b5bae4649d
 
         function style__9_0() {
             return {
@@ -799,6 +832,7 @@
         bounds_group.addLayer(layer__9);
         map.addLayer(layer__9);
         var overlaysTree = [
+<<<<<<< HEAD
         {label: '<b>ПП "Серебряный Бор"</b>',  selectAllCheckbox: true, children: [
             {label: '<img src="legend/_9.png" /> Оборудование и инвентарь', layer: layer__9},
             {label: '<img src="legend/_8.png" /> Мебель и интерьер', layer: layer__8},
@@ -870,8 +904,167 @@
                 }, 500);
             }  
         });       
+=======
+            {label: '<img src="legend/_1.png" /> ЛЗ "Теплый Стан"', layer: layer__1},
+            {label: "Open Street Map", layer: layer_OpenStreetMap_0},]
+        var lay = L.control.layers.tree(null, overlaysTree,{ collapsed: true });
+        lay.addTo(map);
+>>>>>>> f9ffb9b3d7307ef3d69ff2d3912478b5bae4649d
         setBounds();
         </script>        
         <script src="./custom_code/custom.js"></script>
     </body>
+<<<<<<< HEAD
+=======
+<script>
+map.whenReady(function() {
+    // --- 1. Создаем поле ввода и контейнер для подсказок ---
+    var searchContainer = document.createElement('div');
+    searchContainer.style.cssText = 'position:absolute; top:10px; left:50px; z-index:1000; background: white; padding: 5px; border-radius: 4px; box-shadow: 0 1px 5px rgba(0,0,0,0.4);';
+    
+    var searchInput = document.createElement('input');
+    searchInput.type = 'text';
+    searchInput.placeholder = 'Поиск по номеру или названию...';
+    searchInput.style.cssText = 'width:250px; padding:5px; border: 1px solid #ccc; border-radius: 3px;';
+    searchInput.setAttribute('autocomplete', 'off');
+    
+    searchContainer.appendChild(searchInput);
+    document.body.appendChild(searchContainer);
+
+    var suggestionsBox = document.createElement('div');
+    suggestionsBox.id = 'search-suggestions';
+    document.body.appendChild(suggestionsBox);
+
+    // --- 2. Собираем все уникальные значения для подсказок ---
+    var allSuggestions = new Set();
+    for (var id in map._layers) {
+        var layer = map._layers[id];
+        if (layer.feature && layer.feature.properties) {
+            var val = layer.feature.properties['Search_Field'];
+            if (val && val.trim() !== '') {
+                allSuggestions.add(val.trim());
+            }
+        }
+    }
+    var suggestionsArray = Array.from(allSuggestions).sort();
+
+    // --- 3. Функция для генерации HTML-кода попапа (с loading="lazy") ---
+    function getPopupHtml(feature, layerName) {
+        var p = feature.properties;
+        return '<table><tr><td colspan="2"><strong>Основное средство</strong><br />' + (p['Основное средство'] || '') + '</td></tr>' +
+               '<tr><td colspan="2"><strong>Инвентарный номер</strong><br />' + (p['Инвентарный номер'] || '') + '</td></tr>' +
+               '<tr><td colspan="2"><strong>Счёт</strong><br />' + (p['Счёт'] || '') + '</td></tr>' +
+               '<tr><td colspan="2"><strong>Количество</strong><br />' + (p['Количество'] || '') + '</td></tr>' +
+               '<tr><td colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (p['Балансовая стоимость (в руб.)'] || '') + '</td></tr>' +
+               '<tr><td colspan="2"><strong>Фото</strong><br />' + (p['Фото'] ? '<img loading="lazy" src="images/' + String(p['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>' +
+               '<tr><td colspan="2"><strong>МОЛ</strong><br />' + (p['МОЛ'] || '') + '</td></tr></table>';
+    }
+
+    // --- 4. Логика отображения подсказок ---
+    searchInput.addEventListener('input', function() {
+        var query = this.value.toLowerCase().trim();
+        suggestionsBox.innerHTML = ''; 
+
+        if (query.length < 1) {
+            suggestionsBox.style.display = 'none';
+            return;
+        }
+
+        var matches = suggestionsArray.filter(function(item) {
+            return item.toLowerCase().includes(query);
+        }).slice(0, 15);
+
+        if (matches.length > 0) {
+            suggestionsBox.style.display = 'block';
+            matches.forEach(function(match) {
+                var div = document.createElement('div');
+                div.className = 'suggestion-item';
+                div.textContent = match;
+                div.addEventListener('click', function() {
+                    searchInput.value = match; 
+                    suggestionsBox.style.display = 'none'; 
+                    doSearch(match); 
+                });
+                suggestionsBox.appendChild(div);
+            });
+        } else {
+            suggestionsBox.style.display = 'none';
+        }
+    });
+
+    document.addEventListener('click', function(e) {
+        if (e.target !== searchInput && e.target !== suggestionsBox && !suggestionsBox.contains(e.target)) {
+            suggestionsBox.style.display = 'none';
+        }
+    });
+
+    // --- 5. Функция поиска ---
+    function doSearch(query) {
+        if (!query) return;
+        var found = false;
+
+        for (var id in map._layers) {
+            var layer = map._layers[id];
+            if (layer.feature && layer.feature.properties) {
+                var props = layer.feature.properties;
+                var searchField = props['Search_Field'] || ''; 
+                
+                if (searchField.toLowerCase().includes(query.toLowerCase())) {
+                    found = true;
+                    
+                    if (!map.hasLayer(layer)) map.addLayer(layer); 
+                    if (layer.getLatLng) map.setView(layer.getLatLng(), 18);
+                    else if (layer.getBounds) map.fitBounds(layer.getBounds());
+                    
+                    var layerName = layer.options.layerName || "";
+                    var popupHtml = getPopupHtml(layer.feature, layerName);
+                    
+                    if (popupHtml) {
+                        if (layer.getPopup()) layer.unbindPopup();
+                        layer.bindPopup(popupHtml, { maxHeight: 400 }).openPopup();
+                        
+                        setTimeout(function() {
+                            if (layer.getPopup()) {
+                                var popupBounds = layer.getPopup().getBounds();
+                                if (popupBounds) {
+                                    map.panInsideBounds(popupBounds, { padding: [50, 50] }); 
+                                }
+                            }
+                        }, 100);
+                    }
+                    break;
+                }
+            }
+        }
+        if (!found) alert('Объект не найден');
+    }
+
+    searchInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            suggestionsBox.style.display = 'none'; 
+            doSearch(this.value);
+        }
+    });
+
+    // --- ДОБАВЛЯЕМ КНОПКУ МОЕ МЕСТОПОЛОЖЕНИЕ ---
+    var locateControl = L.control.locate({
+        position: 'topleft',
+        drawCircle: true,
+        follow: true,
+        setView: 'untilPan',
+        keepCurrentZoomLevel: true,
+        locateOptions: { enableHighAccuracy: true },
+        strings: {
+            title: "Найти мое местоположение",
+            popup: "Вы находитесь в пределах {distance} {unit} от этой точки",
+            outsideMapBoundsMsg: "Вы находитесь за пределами карты"
+        },
+        icon: 'fa fa-location-arrow',
+        iconLoading: 'fa fa-spinner fa-spin'
+    }).addTo(map);
+    // -------------------------------------------------------------------------
+
+}); // <-- Эта скобка закрывает map.whenReady
+</script>
+>>>>>>> f9ffb9b3d7307ef3d69ff2d3912478b5bae4649d
 </html>
