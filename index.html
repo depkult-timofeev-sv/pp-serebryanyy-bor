@@ -11,7 +11,6 @@
         <link rel="stylesheet" href="css/qgis2web.css">
         <link rel="stylesheet" href="css/fontawesome-all.min.css">
         <link rel="stylesheet" href="css/leaflet.photon.css">
-        <link rel="stylesheet" href="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.css" />
         <link rel="stylesheet" href="./custom_code/custom.css">
         <style>
         html, body, #map {
@@ -20,38 +19,12 @@
             padding: 0;
             margin: 0;
         }
-        #search-suggestions {
-            position: absolute;
-            top: 45px;
-            left: 50px;
-            width: 260px;
-            max-height: 200px;
-            overflow-y: auto;
-            background: white;
-            border: 1px solid #ccc;
-            border-top: none;
-            border-radius: 0 0 4px 4px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            z-index: 1001;
-            display: none;
-        }
-        .suggestion-item {
-            padding: 8px 10px;
-            cursor: pointer;
-            font-size: 14px;
-            border-bottom: 1px solid #eee;
-        }
-        .suggestion-item:last-child {
-            border-bottom: none;
-        }
-        .suggestion-item:hover {
-            background-color: #f0f0f0;
-        }
         </style>
         <title></title>
     </head>
     <body>
-        <div id="map"></div>
+        <div id="map">
+        </div>
         <script src="js/qgis2web_expressions.js"></script>
         <script src="js/leaflet.js"></script>
         <script src="js/L.Control.Layers.Tree.min.js"></script>
@@ -63,7 +36,6 @@
         <script src="js/labelgun.min.js"></script>
         <script src="js/labels.js"></script>
         <script src="js/leaflet.photon.js"></script>
-        <script src="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.js"></script>
         <script src="data/_1.js"></script>
         <script src="data/_2.js"></script>
         <script src="data/_3.js"></script>
@@ -76,11 +48,10 @@
         <script>
         var map = L.map('map', {
             zoomControl:false, maxZoom:28, minZoom:1
-        }).fitBounds([[55.771789559512875,37.40423625425015],[55.78866974518819,37.46235994016465]]);
+        }).fitBounds([[55.7774946400631,37.417138316846525],[55.78605818041203,37.44662639775001]]);
         var hash = new L.Hash(map);
         map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com" title="A JS library for interactive maps">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
         var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
-
         // remove popup's row if "visible-with-data"
         function removeEmptyRowsFromPopupContent(content, feature) {
          var tempDiv = document.createElement('div');
@@ -106,11 +77,16 @@
                     popup._contentNode.classList.add('media');
                     var img = popup._contentNode.querySelector('td img');
                     if (img) {
+                        // If already loaded (cache), update immediately
                         if (img.complete && img.naturalHeight > 0) {
                             popup.update();
                         } else {
-                            img.addEventListener('load', function() { popup.update(); });
-                            img.addEventListener('error', function() { popup.update(); });
+                            img.addEventListener('load', function() {
+                                popup.update();
+                            });
+                            img.addEventListener('error', function() {
+                                popup.update();
+                            });
                         }
                     }
                 } else if (/\.(mp3|wav|ogg|aac)$/i.test(src)) {
@@ -119,7 +95,10 @@
                     audio.src = src;
                     imgTd.parentNode.replaceChild(audio, imgTd);
                     popup._contentNode.classList.add('media');
-                    setTimeout(function() { popup.setContent(tempDiv.innerHTML); popup.update(); }, 10);
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
                 } else if (/\.(mp4|webm|ogg|mov)$/i.test(src)) {
                     var video = document.createElement('video');
                     video.controls = true;
@@ -130,8 +109,14 @@
                     video.style.maxWidth = "60vw";
                     imgTd.parentNode.replaceChild(video, imgTd);
                     popup._contentNode.classList.add('media');
-                    video.addEventListener('loadedmetadata', function() { popup.update(); });
-                    setTimeout(function() { popup.setContent(tempDiv.innerHTML); popup.update(); }, 10);
+                    // Aggiorna il popup quando il video carica i metadati
+                    video.addEventListener('loadedmetadata', function() {
+                        popup.update();
+                    });
+                    setTimeout(function() {
+                        popup.setContent(tempDiv.innerHTML);
+                        popup.update();
+                    }, 10);
                 } else {
                     popup._contentNode.classList.remove('media');
                 }
@@ -139,10 +124,12 @@
                 popup._contentNode.classList.remove('media');
             }
         }
-        var zoomControl = L.control.zoom({ position: 'topleft' }).addTo(map);
+        var zoomControl = L.control.zoom({
+            position: 'topleft'
+        }).addTo(map);
         var bounds_group = new L.featureGroup([]);
-        function setBounds() {}
-        
+        function setBounds() {
+        }
         map.createPane('pane_OpenStreetMap_0');
         map.getPane('pane_OpenStreetMap_0').style.zIndex = 400;
         var layer_OpenStreetMap_0 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -152,200 +139,667 @@
             minZoom: 1,
             maxZoom: 28,
         });
+        layer_OpenStreetMap_0;
         map.addLayer(layer_OpenStreetMap_0);
-
-        // --- ФУНКЦИИ ПОПАПОВ (с добавленным loading="lazy") ---
         function pop__1(feature, layer) {
             var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото'] !== null ? '<img src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
         }
 
-        function style__1_0() { return { pane: 'pane__1', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(190,178,151,1.0)', interactive: true }; }
-        map.createPane('pane__1'); map.getPane('pane__1').style.zIndex = 401; map.getPane('pane__1').style['mix-blend-mode'] = 'normal';
-        var layer__1 = new L.geoJson(json__1, { attribution: '', interactive: true, dataVar: 'json__1', layerName: 'layer__1', pane: 'pane__1', onEachFeature: pop__1, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__1_0(feature)); } });
-        bounds_group.addLayer(layer__1); map.addLayer(layer__1);
-
+        function style__1_0() {
+            return {
+                pane: 'pane__1',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(190,178,151,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane__1');
+        map.getPane('pane__1').style.zIndex = 401;
+        map.getPane('pane__1').style['mix-blend-mode'] = 'normal';
+        var layer__1 = new L.geoJson(json__1, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json__1',
+            layerName: 'layer__1',
+            pane: 'pane__1',
+            onEachFeature: pop__1,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style__1_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer__1);
+        map.addLayer(layer__1);
         function pop__2(feature, layer) {
             var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото'] !== null ? '<img src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
         }
-        function style__2_0() { return { pane: 'pane__2', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(133,182,111,1.0)', interactive: true }; }
-        map.createPane('pane__2'); map.getPane('pane__2').style.zIndex = 402; map.getPane('pane__2').style['mix-blend-mode'] = 'normal';
-        var layer__2 = new L.geoJson(json__2, { attribution: '', interactive: true, dataVar: 'json__2', layerName: 'layer__2', pane: 'pane__2', onEachFeature: pop__2, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__2_0(feature)); } });
-        bounds_group.addLayer(layer__2); map.addLayer(layer__2);
 
+        function style__2_0() {
+            return {
+                pane: 'pane__2',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(133,182,111,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane__2');
+        map.getPane('pane__2').style.zIndex = 402;
+        map.getPane('pane__2').style['mix-blend-mode'] = 'normal';
+        var layer__2 = new L.geoJson(json__2, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json__2',
+            layerName: 'layer__2',
+            pane: 'pane__2',
+            onEachFeature: pop__2,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style__2_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer__2);
+        map.addLayer(layer__2);
         function pop__3(feature, layer) {
             var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото'] !== null ? '<img src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
         }
-        function style__3_0() { return { pane: 'pane__3', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(114,155,111,1.0)', interactive: true }; }
-        map.createPane('pane__3'); map.getPane('pane__3').style.zIndex = 403; map.getPane('pane__3').style['mix-blend-mode'] = 'normal';
-        var layer__3 = new L.geoJson(json__3, { attribution: '', interactive: true, dataVar: 'json__3', layerName: 'layer__3', pane: 'pane__3', onEachFeature: pop__3, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__3_0(feature)); } });
-        bounds_group.addLayer(layer__3); map.addLayer(layer__3);
 
+        function style__3_0() {
+            return {
+                pane: 'pane__3',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(114,155,111,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane__3');
+        map.getPane('pane__3').style.zIndex = 403;
+        map.getPane('pane__3').style['mix-blend-mode'] = 'normal';
+        var layer__3 = new L.geoJson(json__3, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json__3',
+            layerName: 'layer__3',
+            pane: 'pane__3',
+            onEachFeature: pop__3,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style__3_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer__3);
+        map.addLayer(layer__3);
         function pop__4(feature, layer) {
             var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото'] !== null ? '<img src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
         }
-        function style__4_0() { return { pane: 'pane__4', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(232,113,141,1.0)', interactive: true }; }
-        map.createPane('pane__4'); map.getPane('pane__4').style.zIndex = 404; map.getPane('pane__4').style['mix-blend-mode'] = 'normal';
-        var layer__4 = new L.geoJson(json__4, { attribution: '', interactive: true, dataVar: 'json__4', layerName: 'layer__4', pane: 'pane__4', onEachFeature: pop__4, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__4_0(feature)); } });
-        bounds_group.addLayer(layer__4); map.addLayer(layer__4);
 
+        function style__4_0() {
+            return {
+                pane: 'pane__4',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(232,113,141,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane__4');
+        map.getPane('pane__4').style.zIndex = 404;
+        map.getPane('pane__4').style['mix-blend-mode'] = 'normal';
+        var layer__4 = new L.geoJson(json__4, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json__4',
+            layerName: 'layer__4',
+            pane: 'pane__4',
+            onEachFeature: pop__4,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style__4_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer__4);
+        map.addLayer(layer__4);
         function pop__5(feature, layer) {
             var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото'] !== null ? '<img src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
         }
-        function style__5_0() { return { pane: 'pane__5', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(231,113,72,1.0)', interactive: true }; }
-        map.createPane('pane__5'); map.getPane('pane__5').style.zIndex = 405; map.getPane('pane__5').style['mix-blend-mode'] = 'normal';
-        var layer__5 = new L.geoJson(json__5, { attribution: '', interactive: true, dataVar: 'json__5', layerName: 'layer__5', pane: 'pane__5', onEachFeature: pop__5, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__5_0(feature)); } });
-        bounds_group.addLayer(layer__5); map.addLayer(layer__5);
 
+        function style__5_0() {
+            return {
+                pane: 'pane__5',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(231,113,72,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane__5');
+        map.getPane('pane__5').style.zIndex = 405;
+        map.getPane('pane__5').style['mix-blend-mode'] = 'normal';
+        var layer__5 = new L.geoJson(json__5, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json__5',
+            layerName: 'layer__5',
+            pane: 'pane__5',
+            onEachFeature: pop__5,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style__5_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer__5);
+        map.addLayer(layer__5);
         function pop__6(feature, layer) {
             var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото'] !== null ? '<img src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
         }
-        function style__6_0() { return { pane: 'pane__6', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(225,89,137,1.0)', interactive: true }; }
-        map.createPane('pane__6'); map.getPane('pane__6').style.zIndex = 406; map.getPane('pane__6').style['mix-blend-mode'] = 'normal';
-        var layer__6 = new L.geoJson(json__6, { attribution: '', interactive: true, dataVar: 'json__6', layerName: 'layer__6', pane: 'pane__6', onEachFeature: pop__6, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__6_0(feature)); } });
-        bounds_group.addLayer(layer__6); map.addLayer(layer__6);
 
+        function style__6_0() {
+            return {
+                pane: 'pane__6',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(225,89,137,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane__6');
+        map.getPane('pane__6').style.zIndex = 406;
+        map.getPane('pane__6').style['mix-blend-mode'] = 'normal';
+        var layer__6 = new L.geoJson(json__6, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json__6',
+            layerName: 'layer__6',
+            pane: 'pane__6',
+            onEachFeature: pop__6,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style__6_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer__6);
+        map.addLayer(layer__6);
         function pop__7(feature, layer) {
             var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото'] !== null ? '<img src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
         }
-        function style__7_0() { return { pane: 'pane__7', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(190,178,151,1.0)', interactive: true }; }
-        map.createPane('pane__7'); map.getPane('pane__7').style.zIndex = 407; map.getPane('pane__7').style['mix-blend-mode'] = 'normal';
-        var layer__7 = new L.geoJson(json__7, { attribution: '', interactive: true, dataVar: 'json__7', layerName: 'layer__7', pane: 'pane__7', onEachFeature: pop__7, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__7_0(feature)); } });
-        bounds_group.addLayer(layer__7); map.addLayer(layer__7);
 
+        function style__7_0() {
+            return {
+                pane: 'pane__7',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(190,178,151,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane__7');
+        map.getPane('pane__7').style.zIndex = 407;
+        map.getPane('pane__7').style['mix-blend-mode'] = 'normal';
+        var layer__7 = new L.geoJson(json__7, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json__7',
+            layerName: 'layer__7',
+            pane: 'pane__7',
+            onEachFeature: pop__7,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style__7_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer__7);
+        map.addLayer(layer__7);
         function pop__8(feature, layer) {
             var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото'] !== null ? '<img src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
         }
-        function style__8_0() { return { pane: 'pane__8', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(133,182,111,1.0)', interactive: true }; }
-        map.createPane('pane__8'); map.getPane('pane__8').style.zIndex = 408; map.getPane('pane__8').style['mix-blend-mode'] = 'normal';
-        var layer__8 = new L.geoJson(json__8, { attribution: '', interactive: true, dataVar: 'json__8', layerName: 'layer__8', pane: 'pane__8', onEachFeature: pop__8, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__8_0(feature)); } });
-        bounds_group.addLayer(layer__8); map.addLayer(layer__8);
 
+        function style__8_0() {
+            return {
+                pane: 'pane__8',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(133,182,111,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane__8');
+        map.getPane('pane__8').style.zIndex = 408;
+        map.getPane('pane__8').style['mix-blend-mode'] = 'normal';
+        var layer__8 = new L.geoJson(json__8, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json__8',
+            layerName: 'layer__8',
+            pane: 'pane__8',
+            onEachFeature: pop__8,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style__8_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer__8);
+        map.addLayer(layer__8);
         function pop__9(feature, layer) {
             var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото'] !== null ? '<img src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td>\
+                    </tr>\
+                    <tr>\
+                        <td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td>\
+                    </tr>\
                 </table>';
             var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
+			layer.on('popupopen', function(e) {
+				addClassToPopupIfMedia(content, e.popup);
+			});
+			layer.bindPopup(content, { maxHeight: 400 });
         }
-        function style__9_0() { return { pane: 'pane__9', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(114,155,111,1.0)', interactive: true }; }
-        map.createPane('pane__9'); map.getPane('pane__9').style.zIndex = 409; map.getPane('pane__9').style['mix-blend-mode'] = 'normal';
-        var layer__9 = new L.geoJson(json__9, { attribution: '', interactive: true, dataVar: 'json__9', layerName: 'layer__9', pane: 'pane__9', onEachFeature: pop__9, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__9_0(feature)); } });
-        bounds_group.addLayer(layer__9); map.addLayer(layer__9);
 
+        function style__9_0() {
+            return {
+                pane: 'pane__9',
+                radius: 4.0,
+                opacity: 1,
+                color: 'rgba(35,35,35,1.0)',
+                dashArray: '',
+                lineCap: 'butt',
+                lineJoin: 'miter',
+                weight: 1,
+                fill: true,
+                fillOpacity: 1,
+                fillColor: 'rgba(114,155,111,1.0)',
+                interactive: true,
+            }
+        }
+        map.createPane('pane__9');
+        map.getPane('pane__9').style.zIndex = 409;
+        map.getPane('pane__9').style['mix-blend-mode'] = 'normal';
+        var layer__9 = new L.geoJson(json__9, {
+            attribution: '',
+            interactive: true,
+            dataVar: 'json__9',
+            layerName: 'layer__9',
+            pane: 'pane__9',
+            onEachFeature: pop__9,
+            pointToLayer: function (feature, latlng) {
+                var context = {
+                    feature: feature,
+                    variables: {}
+                };
+                return L.circleMarker(latlng, style__9_0(feature));
+            },
+        });
+        bounds_group.addLayer(layer__9);
+        map.addLayer(layer__9);
         var overlaysTree = [
+        {label: '<b>ПП "Серебряный Бор"</b>',  selectAllCheckbox: true, children: [
             {label: '<img src="legend/_9.png" /> Оборудование и инвентарь', layer: layer__9},
             {label: '<img src="legend/_8.png" /> Мебель и интерьер', layer: layer__8},
             {label: '<img src="legend/_7.png" /> МАФ', layer: layer__7},
@@ -354,17 +808,26 @@
             {label: '<img src="legend/_4.png" /> Зеленые насаждения', layer: layer__4},
             {label: '<img src="legend/_3.png" /> Здания и сооружения', layer: layer__3},
             {label: '<img src="legend/_2.png" /> ДТС', layer: layer__2},
-            {label: '<img src="legend/_1.png" /> Транспорт и спецтехника', layer: layer__1},
+            {label: '<img src="legend/_1.png" /> Транспорт и спецтехника', layer: layer__1},]},
             {label: "Open Street Map", layer: layer_OpenStreetMap_0},]
-        var lay = L.control.layers.tree(null, overlaysTree,{ collapsed: false });
+        var lay = L.control.layers.tree(null, overlaysTree,{
+            //namedToggle: true,
+            //selectorBack: false,
+            //closedSymbol: '&#8862; &#x1f5c0;',
+            //openedSymbol: '&#8863; &#x1f5c1;',
+            //collapseAll: 'Collapse all',
+            //expandAll: 'Expand all',
+            collapsed: false, 
+        });
         lay.addTo(map);
-
-        document.addEventListener("DOMContentLoaded", function() {
+		document.addEventListener("DOMContentLoaded", function() {
+            // set new Layers List height which considers toggle icon
             function newLayersListHeight() {
                 var layerScrollbarElement = document.querySelector('.leaflet-control-layers-scrollbar');
                 if (layerScrollbarElement) {
                     var layersListElement = document.querySelector('.leaflet-control-layers-list');
-                    var originalHeight = layersListElement.style.height || window.getComputedStyle(layersListElement).height;
+                    var originalHeight = layersListElement.style.height 
+                        || window.getComputedStyle(layersListElement).height;
                     var newHeight = parseFloat(originalHeight) - 50;
                     layersListElement.style.height = newHeight + 'px';
                 }
@@ -372,20 +835,33 @@
             var isLayersListExpanded = true;
             var controlLayersElement = document.querySelector('.leaflet-control-layers');
             var toggleLayerControl = document.querySelector('.leaflet-control-layers-toggle');
+            // toggle Collapsed/Expanded and apply new Layers List height
             toggleLayerControl.addEventListener('click', function() {
-                if (isLayersListExpanded) { controlLayersElement.classList.remove('leaflet-control-layers-expanded'); }
-                else { controlLayersElement.classList.add('leaflet-control-layers-expanded'); }
+                if (isLayersListExpanded) {
+                    controlLayersElement.classList.remove('leaflet-control-layers-expanded');
+                } else {
+                    controlLayersElement.classList.add('leaflet-control-layers-expanded');
+                }
                 isLayersListExpanded = !isLayersListExpanded;
                 newLayersListHeight()
             });	
-            if (controlLayersElement) {
-                controlLayersElement.addEventListener('click', function(event) {
-                    var toggleLayerHeaderPointer = event.target.closest('.leaflet-layerstree-header-pointer span');
-                    if (toggleLayerHeaderPointer) { newLayersListHeight(); }
-                });
-            }
-            setTimeout(function() { toggleLayerControl.click(); }, 10);
-            setTimeout(function() { toggleLayerControl.click(); }, 10);
+			// apply new Layers List height if toggle layerstree
+			if (controlLayersElement) {
+				controlLayersElement.addEventListener('click', function(event) {
+					var toggleLayerHeaderPointer = event.target.closest('.leaflet-layerstree-header-pointer span');
+					if (toggleLayerHeaderPointer) {
+						newLayersListHeight();
+					}
+				});
+			}
+            // Collapsed/Expanded at Start to apply new height
+            setTimeout(function() {
+                toggleLayerControl.click();
+            }, 10);
+            setTimeout(function() {
+                toggleLayerControl.click();
+            }, 10);
+            // Collapsed touch/small screen
             var isSmallScreen = window.innerWidth < 650;
             if (isSmallScreen) {
                 setTimeout(function() {
@@ -398,160 +874,4 @@
         </script>        
         <script src="./custom_code/custom.js"></script>
     </body>
-<script>
-map.whenReady(function() {
-    // --- 1. Создаем поле ввода и контейнер для подсказок ---
-    var searchContainer = document.createElement('div');
-    searchContainer.style.cssText = 'position:absolute; top:10px; left:50px; z-index:1000; background: white; padding: 5px; border-radius: 4px; box-shadow: 0 1px 5px rgba(0,0,0,0.4);';
-    
-    var searchInput = document.createElement('input');
-    searchInput.type = 'text';
-    searchInput.placeholder = 'Поиск по номеру или названию...';
-    searchInput.style.cssText = 'width:250px; padding:5px; border: 1px solid #ccc; border-radius: 3px;';
-    searchInput.setAttribute('autocomplete', 'off');
-    
-    searchContainer.appendChild(searchInput);
-    document.body.appendChild(searchContainer);
-
-    // Создаем контейнер для подсказок
-    var suggestionsBox = document.createElement('div');
-    suggestionsBox.id = 'search-suggestions';
-    document.body.appendChild(suggestionsBox);
-
-    // --- 2. Собираем все уникальные значения для подсказок ---
-    var allSuggestions = new Set();
-    for (var id in map._layers) {
-        var layer = map._layers[id];
-        if (layer.feature && layer.feature.properties) {
-            var val = layer.feature.properties['Search_Field'];
-            if (val && val.trim() !== '') {
-                allSuggestions.add(val.trim());
-            }
-        }
-    }
-    var suggestionsArray = Array.from(allSuggestions).sort();
-
-    // --- 3. Функция для генерации HTML-кода попапа (с loading="lazy") ---
-    function getPopupHtml(feature, layerName) {
-        var p = feature.properties;
-        if (layerName === 'layer__1') {
-            return '<table><tr><td>' + (p['fid'] || '') + '</td></tr><tr><td>' + (p['Основное средство'] || '') + '</td></tr><tr><td>' + (p['Инвентарный номер'] || '') + '</td></tr><tr><td>' + (p['Счёт'] || '') + '</td></tr><tr><td>' + (p['Количество'] || '') + '</td></tr><tr><td>' + (p['Балансовая стоимость (в руб.)'] || '') + '</td></tr><tr><td>' + (p['Статус'] || '') + '</td></tr><tr><td>' + (p['Фото'] ? '<img loading="lazy" src="images/' + String(p['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr><tr><td>' + (p['Фото 2'] ? '<img loading="lazy" src="images/' + String(p['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr><tr><td>' + (p['МОЛ'] || '') + '</td></tr><tr><td>' + (p['Тип'] || '') + '</td></tr><tr><td>' + (p['х'] || '') + '</td></tr><tr><td>' + (p['у'] || '') + '</td></tr><tr><td>' + (p['Search_Field'] || '') + '</td></tr></table>';
-        }
-        return '<table><tr><td colspan="2"><strong>Основное средство</strong><br />' + (p['Основное средство'] || '') + '</td></tr>' +
-               '<tr><td colspan="2"><strong>Инвентарный номер</strong><br />' + (p['Инвентарный номер'] || '') + '</td></tr>' +
-               '<tr><td colspan="2"><strong>Счёт</strong><br />' + (p['Счёт'] || '') + '</td></tr>' +
-               '<tr><td colspan="2"><strong>Количество</strong><br />' + (p['Количество'] || '') + '</td></tr>' +
-               '<tr><td colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (p['Балансовая стоимость (в руб.)'] || '') + '</td></tr>' +
-               '<tr><td colspan="2"><strong>Статус</strong><br />' + (p['Статус'] || '') + '</td></tr>' +
-               '<tr><td colspan="2">' + (p['Фото'] ? '<img loading="lazy" src="images/' + String(p['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>' +
-               '<tr><td colspan="2">' + (p['Фото 2'] ? '<img loading="lazy" src="images/' + String(p['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>' +
-               '<tr><td colspan="2"><strong>МОЛ</strong><br />' + (p['МОЛ'] || '') + '</td></tr></table>';
-    }
-
-    // --- 4. Логика отображения подсказок ---
-    searchInput.addEventListener('input', function() {
-        var query = this.value.toLowerCase().trim();
-        suggestionsBox.innerHTML = ''; 
-
-        if (query.length < 1) {
-            suggestionsBox.style.display = 'none';
-            return;
-        }
-
-        var matches = suggestionsArray.filter(function(item) {
-            return item.toLowerCase().includes(query);
-        }).slice(0, 15);
-
-        if (matches.length > 0) {
-            suggestionsBox.style.display = 'block';
-            matches.forEach(function(match) {
-                var div = document.createElement('div');
-                div.className = 'suggestion-item';
-                div.textContent = match;
-                div.addEventListener('click', function() {
-                    searchInput.value = match; 
-                    suggestionsBox.style.display = 'none'; 
-                    doSearch(match); 
-                });
-                suggestionsBox.appendChild(div);
-            });
-        } else {
-            suggestionsBox.style.display = 'none';
-        }
-    });
-
-    document.addEventListener('click', function(e) {
-        if (e.target !== searchInput && e.target !== suggestionsBox && !suggestionsBox.contains(e.target)) {
-            suggestionsBox.style.display = 'none';
-        }
-    });
-
-    // --- 5. Функция поиска ---
-    function doSearch(query) {
-        if (!query) return;
-        var found = false;
-
-        for (var id in map._layers) {
-            var layer = map._layers[id];
-            if (layer.feature && layer.feature.properties) {
-                var props = layer.feature.properties;
-                var searchField = props['Search_Field'] || ''; 
-                
-                if (searchField.toLowerCase().includes(query.toLowerCase())) {
-                    found = true;
-                    
-                    if (!map.hasLayer(layer)) map.addLayer(layer); 
-                    if (layer.getLatLng) map.setView(layer.getLatLng(), 18);
-                    else if (layer.getBounds) map.fitBounds(layer.getBounds());
-                    
-                    var layerName = layer.options.layerName || "";
-                    var popupHtml = getPopupHtml(layer.feature, layerName);
-                    
-                    if (popupHtml) {
-                        if (layer.getPopup()) layer.unbindPopup();
-                        layer.bindPopup(popupHtml, { maxHeight: 400 }).openPopup();
-                        
-                        setTimeout(function() {
-                            if (layer.getPopup()) {
-                                var popupBounds = layer.getPopup().getBounds();
-                                if (popupBounds) {
-                                    map.panInsideBounds(popupBounds, { padding: [50, 50] }); 
-                                }
-                            }
-                        }, 100);
-                    }
-                    break;
-                }
-            }
-        }
-        if (!found) alert('Объект не найден');
-    }
-
-    searchInput.addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            suggestionsBox.style.display = 'none'; 
-            doSearch(this.value);
-        }
-    });
-
-    // --- ДОБАВЛЯЕМ КНОПКУ МОЕ МЕСТОПОЛОЖЕНИЕ ---
-    var locateControl = L.control.locate({
-        position: 'topleft',
-        drawCircle: true,
-        follow: true,
-        setView: 'untilPan',
-        keepCurrentZoomLevel: true,
-        locateOptions: { enableHighAccuracy: true },
-        strings: {
-            title: "Найти мое местоположение",
-            popup: "Вы находитесь в пределах {distance} {unit} от этой точки",
-            outsideMapBoundsMsg: "Вы находитесь за пределами карты"
-        },
-        icon: 'fa fa-location-arrow',
-        iconLoading: 'fa fa-spinner fa-spin'
-    }).addTo(map);
-    // -------------------------------------------------------------------------
-
-}); // <-- Эта скобка закрывает map.whenReady
-</script>
 </html>
