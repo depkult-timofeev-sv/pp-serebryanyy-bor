@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,width=device-width">
+    <title>Каталог имущества — ПП «Серебряный Бор»</title>
+    <link rel="stylesheet" href="css/leaflet.css">
+    <style>
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+        .app { display: flex; height: 100%; }
+        .sidebar { width: 42%; min-width: 320px; max-width: 520px; display: flex; flex-direction: column; border-right: 1px solid #e0e0e0; background: #fff; }
+        .map-pane { flex: 1; position: relative; }
+        #map { position: absolute; inset: 0; }
+
+        .sidebar-header { padding: 14px 16px 10px; border-bottom: 1px solid #eee; }
+        .sidebar-header h1 { font-size: 16px; margin: 0 0 8px; color: #2f6b3a; }
+        .filters { display: flex; flex-direction: column; gap: 8px; }
+        .filters input, .filters select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
+        .counter { font-size: 12px; color: #888; margin-top: 6px; }
+
+        .table-wrap { flex: 1; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        thead th { position: sticky; top: 0; background: #f6f8f6; text-align: left; padding: 8px 10px; font-weight: 600; color: #333; border-bottom: 1px solid #ddd; cursor: pointer; user-select: none; }
+        tbody td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+        tbody tr { cursor: pointer; }
+        tbody tr:hover { background: #f4f8f4; }
+        tbody tr.active { background: #e6f0e6; }
+
+        .pagination { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid #eee; align-items: center; justify-content: center; }
+        .pagination button { border: 1px solid #ccc; background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+        .pagination button:disabled { opacity: 0.4; cursor: default; }
+        .pagination span { font-size: 13px; color: #666; }
+
+        /* Карточка Leaflet — компактная */
+        .leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); padding: 0; overflow: hidden; }
+        .leaflet-popup-content { margin: 0; width: 320px !important; }
+        .card-header { background: #2f6b3a; color: #fff; padding: 12px 14px; }
+        .card-title { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
+        .card-inv { display: inline-block; background: rgba(255,255,255,0.18); border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+        .card-body { padding: 10px 14px 12px; }
+        .card-photo { width: 100%; max-height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 8px; display: block; cursor: pointer; }
+        .card-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 12px; }
+        .card-field-label { color: #888; font-size: 11px; text-transform: uppercase; }
+        .card-field-value { color: #222; font-size: 13px; }
+
+        /* Мобильная адаптация */
+        @media (max-width: 800px) {
+            .app { flex-direction: column; }
+            .sidebar { width: 100%; max-width: none; height: 50%; border-right: none; border-bottom: 1px solid #e0e0e0; }
+            .map-pane { height: 50%; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h1>Имущество ПП «Серебряный Бор»</h1>
+            <div class="filters">
+                <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
+                <select id="typeFilter"><option value="">Все типы</option></select>
+                <select id="statusFilter"><option value="">Все статусы</option></select>
+            </div>
+            <div class="counter" id="counter"></div>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-sort="inv">Инв. №</th>
+                        <th data-sort="name">Название</th>
+                        <th data-sort="type">Тип</th>
+                        <th data-sort="status">Статус</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+            </table>
+        </div>
+        <div class="pagination">
+            <button id="prevBtn">←</button>
+            <span id="pageInfo"></span>
+            <button id="nextBtn">→</button>
+        </div>
+    </div>
+    <div class="map-pane">
+        <div id="map"></div>
+    </div>
+</div>
+
+<!-- Подключаем Leaflet и данные -->
+<script src="js/leaflet.js"></script>
+<script src="data/_1.js"></script>
+<script src="data/_2.js"></script>
+<script src="data/_3.js"></script>
+<script src="data/_4.js"></script>
+<script src="data/_5.js"></script>
+<script src="data/_6.js"></script>
+<script src="data/_7.js"></script>
+<script src="data/_8.js"></script>
+<script src="data/_9.js"></script>
+
+<script>
+// --- 1. Карта ---
+var map = L.map('map', { zoomControl: true }).fitBounds([[55.771789559512875,37.40423625425015],[55.78866974518819,37.46235994016465]]);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 28, minZoom: 1 }).addTo(map);
+
+// --- 2. Собираем все объекты в один массив ---
+var allObjects = [];
+var layerById = {}; // id -> leaflet layer
+
+function addLayerToMap(json, layerName) {
+    var geojsonLayer = L.geoJson(json, {
+        pointToLayer: function (feature, latlng) {
+            return L.circleMarker(latlng, {
+                radius: 5,
+                color: '#fff',
+                weight: 1,
+                fillColor: '#c43c39',
+                fillOpacity: 1
+            });
+        },
+        onEachFeature: function (feature, layer) {
+            var p = feature.properties;
+            var id = p['Инвентарный номер'] || (layerName + '_' + feature.id);
+            layerById[id] = layer;
+            allObjects.push({
+                id: id,
+                inv: p['Инвентарный номер'] || '',
+                name: p['Основное средство'] || '',
+                type: p['Тип'] || '',
+                status: p['Статус'] || '',
+                photo: p['Фото'] || '',
+                photo2: p['Фото 2'] || '',
+                search: p['Search_Field'] || '',
+                latlng: layer.getLatLng(),
+                layer: layer
+            });
+        }
+    }).addTo(map);
+}
+
+addLayerToMap(json__1, 'layer__1');
+addLayerToMap(json__2, 'layer__2');
+addLayerToMap(json__3, 'layer__3');
+addLayerToMap(json__4, 'layer__4');
+addLayerToMap(json__5, 'layer__5');
+addLayerToMap(json__6, 'layer__6');
+addLayerToMap(json__7, 'layer__7');
+addLayerToMap(json__8, 'layer__8');
+addLayerToMap(json__9, 'layer__9');
+
+// --- 3. Фильтры и таблица ---
+var typeSelect = document.getElementById('typeFilter');
+var statusSelect = document.getElementById('statusFilter');
+var searchInput = document.getElementById('searchInput');
+var tbody = document.getElementById('tbody');
+var counter = document.getElementById('counter');
+var pageInfo = document.getElementById('pageInfo');
+var prevBtn = document.getElementById('prevBtn');
+var nextBtn = document.getElementById('nextBtn');
+
+// Заполняем выпадающие списки
+var types = Array.from(new Set(allObjects.map(function(o) { return o.type; }).filter(Boolean))).sort();
+var statuses = Array.from(new Set(allObjects.map(function(o) { return o.status; }).filter(Boolean))).sort();
+types.forEach(function(t) { var opt = document.createElement('option'); opt.value = t; opt.textContent = t; typeSelect.appendChild(opt); });
+statuses.forEach(function(s) { var opt = document.createElement('option'); opt.value = s; opt.textContent = s; statusSelect.appendChild(opt); });
+
+var currentPage = 1;
+var pageSize = 50;
+var filtered = allObjects.slice();
+
+function applyFilters() {
+    var q = searchInput.value.toLowerCase().trim();
+    var type = typeSelect.value;
+    var status = statusSelect.value;
+    filtered = allObjects.filter(function(o) {
+        if (type && o.type !== type) return false;
+        if (status && o.status !== status) return false;
+        if (q && !o.search.toLowerCase().includes(q) && !o.name.toLowerCase().includes(q) && !o.inv.toLowerCase().includes(q)) return false;
+        return true;
+    });
+    currentPage = 1;
+    renderTable();
+}
+
+function renderTable() {
+    var total = filtered.length;
+    var totalPages = Math.max(1, Math.ceil(total / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
+    var start = (currentPage - 1) * pageSize;
+    var pageItems = filtered.slice(start, start + pageSize);
+
+    tbody.innerHTML = '';
+    pageItems.forEach(function(o) {
+        var tr = document.createElement('tr');
+        tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td><td>' + o.type + '</td><td>' + o.status + '</td>';
+        tr.addEventListener('click', function() {
+            document.querySelectorAll('tbody tr').forEach(function(r) { r.classList.remove('active'); });
+            tr.classList.add('active');
+            map.setView(o.latlng, 18);
+            o.layer.openPopup();
+        });
+        tbody.appendChild(tr);
+    });
+
+    counter.textContent = 'Показано ' + pageItems.length + ' из ' + total;
+    pageInfo.textContent = 'Стр. ' + currentPage + ' из ' + totalPages;
+    prevBtn.disabled = currentPage <= 1;
+    nextBtn.disabled = currentPage >= totalPages;
+}
+
+prevBtn.addEventListener('click', function() { if (currentPage > 1) { currentPage--; renderTable(); } });
+nextBtn.addEventListener('click', function() { var tp = Math.ceil(filtered.length / pageSize); if (currentPage < tp) { currentPage++; renderTable(); } });
+searchInput.addEventListener('input', applyFilters);
+typeSelect.addEventListener('change', applyFilters);
+statusSelect.addEventListener('change', applyFilters);
+
+// --- 4. Карточка Leaflet ---
+function buildPopup(o) {
+    var photo = o.photo ? '<img class="card-photo" src="images/' + String(o.photo).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onclick="window.open(this.src, \'_blank\')">' : '';
+    var photo2 = o.photo2 ? '<img class="card-photo" src="images/' + String(o.photo2).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onclick="window.open(this.src, \'_blank\')">' : '';
+    return '<div class="card-header"><div class="card-title">' + (o.name || 'Объект') + '</div>' +
+           (o.inv ? '<span class="card-inv">Инв. № ' + o.inv + '</span>' : '') + '</div>' +
+           '<div class="card-body">' + photo + photo2 +
+           '<div class="card-fields">' +
+           (o.status ? '<div><div class="card-field-label">Статус</div><div class="card-field-value">' + o.status + '</div></div>' : '') +
+           (o.type ? '<div><div class="card-field-label">Тип</div><div class="card-field-value">' + o.type + '</div></div>' : '') +
+           '</div></div>';
+}
+
+// Привязываем попапы ко всем слоям
+allObjects.forEach(function(o) {
+    o.layer.bindPopup(buildPopup(o), { maxHeight: 400, minWidth: 320 });
+});
+
+// --- 5. Старт ---
+applyFilters();
+</script>
+</body>
+</html>
