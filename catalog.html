@@ -9,9 +9,17 @@
     <link rel="stylesheet" href="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.css" />
     <style>
         * { box-sizing: border-box; }
-        html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
+        html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; overflow: hidden; }
+
         .app { display: flex; height: 100%; }
-        .sidebar { width: 42%; min-width: 320px; max-width: 520px; display: flex; flex-direction: column; border-right: 1px solid #e0e0e0; background: #fff; }
+
+        /* Каталог (сайдбар) */
+        .sidebar {
+            width: 42%; min-width: 320px; max-width: 520px;
+            display: flex; flex-direction: column;
+            border-right: 1px solid #e0e0e0; background: #fff;
+            transition: transform 0.25s ease;
+        }
         .map-pane { flex: 1; position: relative; }
         #map { position: absolute; inset: 0; }
 
@@ -21,7 +29,7 @@
         .filters input, .filters select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 14px; }
         .counter { font-size: 12px; color: #888; margin-top: 6px; }
 
-        .table-wrap { flex: 1; overflow-y: auto; }
+        .table-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
         thead th { position: sticky; top: 0; background: #f6f8f6; text-align: left; padding: 8px 10px; font-weight: 600; color: #333; border-bottom: 1px solid #ddd; cursor: pointer; user-select: none; }
         tbody td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
@@ -34,9 +42,9 @@
         .pagination button:disabled { opacity: 0.4; cursor: default; }
         .pagination span { font-size: 13px; color: #666; }
 
+        /* Карточка Leaflet */
         .leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); padding: 0; overflow: hidden; }
         .leaflet-popup-content { margin: 0; width: 260px !important; }
-
         .card-mini { padding: 8px; }
         .card-photo { width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; margin-bottom: 6px; display: block; cursor: zoom-in; }
         .card-photo:hover { opacity: 0.95; }
@@ -47,26 +55,56 @@
         .card-mini-footer { text-align: center; }
         .card-mini-inv { display: inline-block; background: #eef5ee; color: #2f6b3a; border-radius: 6px; padding: 2px 8px; font-size: 12px; }
 
+        /* Лайтбокс */
         .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; display: none; align-items: center; justify-content: center; cursor: zoom-out; }
         .lightbox.active { display: flex; }
         .lightbox img { max-width: 92vw; max-height: 92vh; border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
         .lightbox-close { position: absolute; top: 16px; right: 20px; color: #fff; font-size: 28px; cursor: pointer; line-height: 1; }
 
-        /* Скрываем украинский флаг Leaflet */
+        /* Скрываем флаг Leaflet */
         .leaflet-attribution-flag { display: none !important; }
+
+        /* Кнопка «Список» — только на мобильных */
+        .mobile-toggle {
+            display: none;
+            position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+            z-index: 1200;
+            background: #2f6b3a; color: #fff; border: none; border-radius: 24px;
+            padding: 12px 22px; font-size: 14px; font-weight: 500;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
 
         @media (max-width: 800px) {
             .app { flex-direction: column; }
-            .sidebar { width: 100%; max-width: none; height: 35%; border-right: none; border-bottom: 1px solid #e0e0e0; }
-            .map-pane { height: 65%; }
+
+            /* Каталог становится выдвижной панелью на весь экран */
+            .sidebar {
+                position: fixed; inset: 0; width: 100%; max-width: none; height: 100%;
+                z-index: 1100; transform: translateY(100%);
+                border-right: none;
+            }
+            .sidebar.open { transform: translateY(0); }
+
+            /* Карта на весь экран */
+            .map-pane { width: 100%; height: 100%; }
+
+            /* Показываем кнопку «Список» */
+            .mobile-toggle { display: block; }
+
+            /* На мобильном в списке скрываем «Тип» и «Статус», чтобы не было горизонтального скролла */
             table th:nth-child(3), table td:nth-child(3),
             table th:nth-child(4), table td:nth-child(4) { display: none; }
+
+            /* В карточке фото чуть меньше, чтобы попап влезал */
+            .leaflet-popup-content { width: 240px !important; }
+            .card-photo { max-height: 220px; }
         }
     </style>
 </head>
 <body>
 <div class="app">
-    <div class="sidebar">
+    <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <h1>Имущество ПП «Серебряный Бор»</h1>
             <div class="filters">
@@ -97,6 +135,7 @@
     </div>
     <div class="map-pane">
         <div id="map"></div>
+        <button class="mobile-toggle" id="mobileToggle">Список имущества</button>
     </div>
 </div>
 
@@ -204,6 +243,8 @@ var counter = document.getElementById('counter');
 var pageInfo = document.getElementById('pageInfo');
 var prevBtn = document.getElementById('prevBtn');
 var nextBtn = document.getElementById('nextBtn');
+var sidebar = document.getElementById('sidebar');
+var mobileToggle = document.getElementById('mobileToggle');
 
 var types = Array.from(new Set(allObjects.map(function(o) { return o.type; }).filter(Boolean))).sort();
 var statuses = Array.from(new Set(allObjects.map(function(o) { return o.status; }).filter(Boolean))).sort();
@@ -258,13 +299,17 @@ function renderTable() {
         tr.addEventListener('click', function() {
             document.querySelectorAll('tbody tr').forEach(function(r) { r.classList.remove('active'); });
             tr.classList.add('active');
+
+            // На мобильном закрываем панель каталога, чтобы была видна карта
+            sidebar.classList.remove('open');
+
             map.flyTo(o.latlng, 18, { duration: 0.6 });
             setTimeout(function() {
                 o.layer.openPopup();
                 var popup = o.layer.getPopup();
                 if (popup) {
                     var bounds = popup.getBounds();
-                    if (bounds) map.panInsideBounds(bounds, { paddingTopLeft: [20, 60], paddingBottomRight: [20, 20] });
+                    if (bounds) map.panInsideBounds(bounds, { paddingTopLeft: [20, 20], paddingBottomRight: [20, 20] });
                 }
             }, 650);
         });
@@ -282,6 +327,10 @@ nextBtn.addEventListener('click', function() { var tp = Math.ceil(filtered.lengt
 searchInput.addEventListener('input', applyFilters);
 typeSelect.addEventListener('change', applyFilters);
 statusSelect.addEventListener('change', applyFilters);
+
+mobileToggle.addEventListener('click', function() {
+    sidebar.classList.add('open');
+});
 
 function buildPopup(o) {
     var photos = [];
@@ -325,7 +374,7 @@ window.openLightbox = function(src) {
 };
 
 allObjects.forEach(function(o) {
-    o.layer.bindPopup(buildPopup(o), { maxHeight: 400, minWidth: 260 });
+    o.layer.bindPopup(buildPopup(o), { maxHeight: 400, minWidth: 240 });
 });
 
 applyFilters();
