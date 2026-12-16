@@ -307,6 +307,7 @@ function renderTable() {
 
             // На мобильном закрываем панель каталога, чтобы была видна карта
             sidebar.classList.remove('open');
+            mobileToggle.style.display = 'block';
 
             map.flyTo(o.latlng, 18, { duration: 0.6 });
             setTimeout(function() {
