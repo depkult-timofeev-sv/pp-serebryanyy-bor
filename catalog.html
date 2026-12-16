@@ -32,7 +32,6 @@
         .pagination button:disabled { opacity: 0.4; cursor: default; }
         .pagination span { font-size: 13px; color: #666; }
 
-        /* Карточка Leaflet — компактная */
         .leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); padding: 0; overflow: hidden; }
         .leaflet-popup-content { margin: 0; width: 320px !important; }
         .card-header { background: #2f6b3a; color: #fff; padding: 12px 14px; }
@@ -44,7 +43,6 @@
         .card-field-label { color: #888; font-size: 11px; text-transform: uppercase; }
         .card-field-value { color: #222; font-size: 13px; }
 
-        /* Мобильная адаптация */
         @media (max-width: 800px) {
             .app { flex-direction: column; }
             .sidebar { width: 100%; max-width: none; height: 50%; border-right: none; border-bottom: 1px solid #e0e0e0; }
@@ -88,7 +86,6 @@
     </div>
 </div>
 
-<!-- Подключаем Leaflet и данные -->
 <script src="js/leaflet.js"></script>
 <script src="data/_1.js"></script>
 <script src="data/_2.js"></script>
@@ -101,22 +98,35 @@
 <script src="data/_9.js"></script>
 
 <script>
-// --- 1. Карта ---
 var map = L.map('map', { zoomControl: true }).fitBounds([[55.771789559512875,37.40423625425015],[55.78866974518819,37.46235994016465]]);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 28, minZoom: 1 }).addTo(map);
 
-// --- 2. Собираем все объекты в один массив ---
 var allObjects = [];
-var layerById = {}; // id -> leaflet layer
+var layerById = {};
 
-function addLayerToMap(json, layerName) {
+// Цвета для точек по типу (для наглядности)
+var typeColors = {
+    'Оборудование и инвентарь': '#6d8f3a',
+    'Мебель и интерьер': '#3a6d8f',
+    'МАФ': '#8f6d3a',
+    'Иное': '#8f3a6d',
+    'Инженерная инфраструктура': '#d2691e',
+    'Зеленые насаждения': '#2f6b3a',
+    'Здания и сооружения': '#5a5a5a',
+    'ДТС': '#c43c39',
+    'Транспорт и спецтехника': '#3a3a8f',
+    'default': '#c43c39'
+};
+
+function addLayerToMap(json, layerName, typeName) {
+    var color = typeColors[typeName] || typeColors['default'];
     var geojsonLayer = L.geoJson(json, {
         pointToLayer: function (feature, latlng) {
             return L.circleMarker(latlng, {
                 radius: 5,
                 color: '#fff',
                 weight: 1,
-                fillColor: '#c43c39',
+                fillColor: color,
                 fillOpacity: 1
             });
         },
@@ -128,29 +138,30 @@ function addLayerToMap(json, layerName) {
                 id: id,
                 inv: p['Инвентарный номер'] || '',
                 name: p['Основное средство'] || '',
-                type: p['Тип'] || '',
+                type: p['Тип'] || typeName || '',
                 status: p['Статус'] || '',
                 photo: p['Фото'] || '',
                 photo2: p['Фото 2'] || '',
                 search: p['Search_Field'] || '',
                 latlng: layer.getLatLng(),
-                layer: layer
+                layer: layer,
+                layerName: layerName
             });
         }
     }).addTo(map);
 }
 
-addLayerToMap(json__1, 'layer__1');
-addLayerToMap(json__2, 'layer__2');
-addLayerToMap(json__3, 'layer__3');
-addLayerToMap(json__4, 'layer__4');
-addLayerToMap(json__5, 'layer__5');
-addLayerToMap(json__6, 'layer__6');
-addLayerToMap(json__7, 'layer__7');
-addLayerToMap(json__8, 'layer__8');
-addLayerToMap(json__9, 'layer__9');
+// Имена типов соответствуют слоям (порядок как в overlaysTree)
+addLayerToMap(json__1, 'layer__1', 'Транспорт и спецтехника');
+addLayerToMap(json__2, 'layer__2', 'ДТС');
+addLayerToMap(json__3, 'layer__3', 'Здания и сооружения');
+addLayerToMap(json__4, 'layer__4', 'Зеленые насаждения');
+addLayerToMap(json__5, 'layer__5', 'Инженерная инфраструктура');
+addLayerToMap(json__6, 'layer__6', 'Иное');
+addLayerToMap(json__7, 'layer__7', 'МАФ');
+addLayerToMap(json__8, 'layer__8', 'Мебель и интерьер');
+addLayerToMap(json__9, 'layer__9', 'Оборудование и инвентарь');
 
-// --- 3. Фильтры и таблица ---
 var typeSelect = document.getElementById('typeFilter');
 var statusSelect = document.getElementById('statusFilter');
 var searchInput = document.getElementById('searchInput');
@@ -160,7 +171,6 @@ var pageInfo = document.getElementById('pageInfo');
 var prevBtn = document.getElementById('prevBtn');
 var nextBtn = document.getElementById('nextBtn');
 
-// Заполняем выпадающие списки
 var types = Array.from(new Set(allObjects.map(function(o) { return o.type; }).filter(Boolean))).sort();
 var statuses = Array.from(new Set(allObjects.map(function(o) { return o.status; }).filter(Boolean))).sort();
 types.forEach(function(t) { var opt = document.createElement('option'); opt.value = t; opt.textContent = t; typeSelect.appendChild(opt); });
@@ -182,6 +192,34 @@ function applyFilters() {
     });
     currentPage = 1;
     renderTable();
+    syncMapWithFilter();
+}
+
+// --- Синхронизация карты с фильтром ---
+function syncMapWithFilter() {
+    // Сначала скрываем все точки
+    allObjects.forEach(function(o) {
+        if (o.layer.setStyle) {
+            o.layer.setStyle({ opacity: 0, fillOpacity: 0 });
+        }
+        if (o.layer._path) {
+            o.layer._path.style.pointerEvents = 'none';
+        }
+    });
+    // Показываем только отфильтрованные
+    filtered.forEach(function(o) {
+        if (o.layer.setStyle) {
+            o.layer.setStyle({ opacity: 1, fillOpacity: 1 });
+        }
+        if (o.layer._path) {
+            o.layer._path.style.pointerEvents = 'auto';
+        }
+    });
+    // Опционально: подгоняем вид под отфильтрованные точки
+    if (filtered.length > 0) {
+        var bounds = L.latLngBounds(filtered.map(function(o) { return o.latlng; }));
+        map.fitBounds(bounds.pad(0.1));
+    }
 }
 
 function renderTable() {
@@ -216,7 +254,6 @@ searchInput.addEventListener('input', applyFilters);
 typeSelect.addEventListener('change', applyFilters);
 statusSelect.addEventListener('change', applyFilters);
 
-// --- 4. Карточка Leaflet ---
 function buildPopup(o) {
     var photo = o.photo ? '<img class="card-photo" src="images/' + String(o.photo).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onclick="window.open(this.src, \'_blank\')">' : '';
     var photo2 = o.photo2 ? '<img class="card-photo" src="images/' + String(o.photo2).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onclick="window.open(this.src, \'_blank\')">' : '';
@@ -229,12 +266,10 @@ function buildPopup(o) {
            '</div></div>';
 }
 
-// Привязываем попапы ко всем слоям
 allObjects.forEach(function(o) {
     o.layer.bindPopup(buildPopup(o), { maxHeight: 400, minWidth: 320 });
 });
 
-// --- 5. Старт ---
 applyFilters();
 </script>
 </body>
