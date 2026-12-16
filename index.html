@@ -20,7 +20,9 @@
             height: 100%;
             padding: 0;
             margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
         }
+        /* Поиск */
         #search-suggestions {
             position: absolute;
             top: 45px;
@@ -29,25 +31,102 @@
             max-height: 200px;
             overflow-y: auto;
             background: white;
-            border: 1px solid #ccc;
+            border: 1px solid #e0e0e0;
             border-top: none;
-            border-radius: 0 0 4px 4px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
             z-index: 1001;
             display: none;
         }
         .suggestion-item {
-            padding: 8px 10px;
+            padding: 8px 12px;
             cursor: pointer;
             font-size: 14px;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid #f0f0f0;
         }
-        .suggestion-item:last-child {
-            border-bottom: none;
+        .suggestion-item:last-child { border-bottom: none; }
+        .suggestion-item:hover { background-color: #f4f8f4; }
+
+        /* Карточка объекта (попап) */
+        .leaflet-popup-content-wrapper {
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+            padding: 0;
+            overflow: hidden;
         }
-        .suggestion-item:hover {
-            background-color: #f0f0f0;
+        .leaflet-popup-content {
+            margin: 0;
+            width: 360px !important;
+            max-width: 90vw;
         }
+        .leaflet-popup-tip { box-shadow: 0 3px 8px rgba(0,0,0,0.15); }
+
+        .card-header {
+            background: #2f6b3a;
+            color: #fff;
+            padding: 14px 16px 12px;
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.3;
+            margin: 0 0 6px;
+        }
+        .card-inv {
+            display: inline-block;
+            background: rgba(255,255,255,0.18);
+            border-radius: 6px;
+            padding: 2px 8px;
+            font-size: 12px;
+            letter-spacing: 0.3px;
+        }
+        .card-body {
+            padding: 12px 16px 14px;
+        }
+        .card-fields {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px 12px;
+            margin-bottom: 10px;
+        }
+        .card-field-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            margin-bottom: 2px;
+        }
+        .card-field-value {
+            font-size: 13px;
+            color: #222;
+            word-break: break-word;
+        }
+        .card-photo {
+            width: 100%;
+            max-height: 220px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            display: block;
+            margin-bottom: 8px;
+        }
+        .card-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
+        }
+        .card-btn {
+            flex: 1;
+            background: #eef5ee;
+            border: none;
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 13px;
+            color: #2f6b3a;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .card-btn:hover { background: #e0efe0; }
         </style>
         <title></title>
     </head>
@@ -145,7 +224,7 @@
         var zoomControl = L.control.zoom({ position: 'topleft' }).addTo(map);
         var bounds_group = new L.featureGroup([]);
         function setBounds() {}
-        
+
         map.createPane('pane_OpenStreetMap_0');
         map.getPane('pane_OpenStreetMap_0').style.zIndex = 400;
         var layer_OpenStreetMap_0 = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -157,200 +236,81 @@
         });
         map.addLayer(layer_OpenStreetMap_0);
 
-        // --- СЛОЙ 1 ---
-        function pop__1(feature, layer) {
-            var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
+        // --- УНИВЕРСАЛЬНЫЙ ГЕНЕРАТОР КАРТОЧКИ ---
+        function buildPopup(feature) {
+            var p = feature.properties;
+            var photo = p['Фото'] ? '<img loading="lazy" class="card-photo" src="images/' + String(p['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onclick="window.open(this.src, \'_blank\')">' : '';
+            var photo2 = p['Фото 2'] ? '<img loading="lazy" class="card-photo" src="images/' + String(p['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onclick="window.open(this.src, \'_blank\')">' : '';
+            return '<div class="card-header">' +
+                '<div class="card-title">' + (p['Основное средство'] || 'Объект') + '</div>' +
+                (p['Инвентарный номер'] ? '<span class="card-inv">Инв. № ' + p['Инвентарный номер'] + '</span>' : '') +
+                '</div>' +
+                '<div class="card-body">' +
+                (photo || photo2 ? (photo + photo2) : '') +
+                '<div class="card-fields">' +
+                (p['Счёт'] ? '<div><div class="card-field-label">Счёт</div><div class="card-field-value">' + p['Счёт'] + '</div></div>' : '') +
+                (p['Количество'] ? '<div><div class="card-field-label">Количество</div><div class="card-field-value">' + p['Количество'] + '</div></div>' : '') +
+                (p['Балансовая стоимость (в руб.)'] ? '<div><div class="card-field-label">Балансовая стоимость</div><div class="card-field-value">' + p['Балансовая стоимость (в руб.)'] + ' руб.</div></div>' : '') +
+                (p['Статус'] ? '<div><div class="card-field-label">Статус</div><div class="card-field-value">' + p['Статус'] + '</div></div>' : '') +
+                (p['МОЛ'] ? '<div><div class="card-field-label">МОЛ</div><div class="card-field-value">' + p['МОЛ'] + '</div></div>' : '') +
+                '</div>' +
+                '<div class="card-actions">' +
+                '<button class="card-btn" onclick="navigator.clipboard.writeText(\'' + (p['Инвентарный номер'] || '') + '\')">Скопировать №</button>' +
+                '</div>' +
+                '</div>';
         }
-        function style__1_0() { return { pane: 'pane__1', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(190,178,151,1.0)', interactive: true }; }
+
+        // --- СЛОИ С КАРТОЧКАМИ ---
+        function pop__1(feature, layer) { layer.bindPopup(buildPopup(feature), { maxHeight: 450, minWidth: 360 }); }
+        function style__1_0() { return { pane: 'pane__1', radius: 6.0, opacity: 1, color: 'rgba(255,255,255,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(190,178,151,1.0)', interactive: true }; }
         map.createPane('pane__1'); map.getPane('pane__1').style.zIndex = 401; map.getPane('pane__1').style['mix-blend-mode'] = 'normal';
         var layer__1 = new L.geoJson(json__1, { attribution: '', interactive: true, dataVar: 'json__1', layerName: 'layer__1', pane: 'pane__1', onEachFeature: pop__1, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__1_0(feature)); } });
         bounds_group.addLayer(layer__1); map.addLayer(layer__1);
 
-        // --- СЛОЙ 2 ---
-        function pop__2(feature, layer) {
-            var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
-        }
-        function style__2_0() { return { pane: 'pane__2', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(133,182,111,1.0)', interactive: true }; }
+        function pop__2(feature, layer) { layer.bindPopup(buildPopup(feature), { maxHeight: 450, minWidth: 360 }); }
+        function style__2_0() { return { pane: 'pane__2', radius: 6.0, opacity: 1, color: 'rgba(255,255,255,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(133,182,111,1.0)', interactive: true }; }
         map.createPane('pane__2'); map.getPane('pane__2').style.zIndex = 402; map.getPane('pane__2').style['mix-blend-mode'] = 'normal';
         var layer__2 = new L.geoJson(json__2, { attribution: '', interactive: true, dataVar: 'json__2', layerName: 'layer__2', pane: 'pane__2', onEachFeature: pop__2, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__2_0(feature)); } });
         bounds_group.addLayer(layer__2); map.addLayer(layer__2);
 
-        // --- СЛОЙ 3 ---
-        function pop__3(feature, layer) {
-            var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
-        }
-        function style__3_0() { return { pane: 'pane__3', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(114,155,111,1.0)', interactive: true }; }
+        function pop__3(feature, layer) { layer.bindPopup(buildPopup(feature), { maxHeight: 450, minWidth: 360 }); }
+        function style__3_0() { return { pane: 'pane__3', radius: 6.0, opacity: 1, color: 'rgba(255,255,255,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(114,155,111,1.0)', interactive: true }; }
         map.createPane('pane__3'); map.getPane('pane__3').style.zIndex = 403; map.getPane('pane__3').style['mix-blend-mode'] = 'normal';
         var layer__3 = new L.geoJson(json__3, { attribution: '', interactive: true, dataVar: 'json__3', layerName: 'layer__3', pane: 'pane__3', onEachFeature: pop__3, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__3_0(feature)); } });
         bounds_group.addLayer(layer__3); map.addLayer(layer__3);
 
-        // --- СЛОЙ 4 ---
-        function pop__4(feature, layer) {
-            var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
-        }
-        function style__4_0() { return { pane: 'pane__4', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(232,113,141,1.0)', interactive: true }; }
+        function pop__4(feature, layer) { layer.bindPopup(buildPopup(feature), { maxHeight: 450, minWidth: 360 }); }
+        function style__4_0() { return { pane: 'pane__4', radius: 6.0, opacity: 1, color: 'rgba(255,255,255,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(232,113,141,1.0)', interactive: true }; }
         map.createPane('pane__4'); map.getPane('pane__4').style.zIndex = 404; map.getPane('pane__4').style['mix-blend-mode'] = 'normal';
         var layer__4 = new L.geoJson(json__4, { attribution: '', interactive: true, dataVar: 'json__4', layerName: 'layer__4', pane: 'pane__4', onEachFeature: pop__4, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__4_0(feature)); } });
         bounds_group.addLayer(layer__4); map.addLayer(layer__4);
 
-        // --- СЛОЙ 5 ---
-        function pop__5(feature, layer) {
-            var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
-        }
-        function style__5_0() { return { pane: 'pane__5', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(231,113,72,1.0)', interactive: true }; }
+        function pop__5(feature, layer) { layer.bindPopup(buildPopup(feature), { maxHeight: 450, minWidth: 360 }); }
+        function style__5_0() { return { pane: 'pane__5', radius: 6.0, opacity: 1, color: 'rgba(255,255,255,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(231,113,72,1.0)', interactive: true }; }
         map.createPane('pane__5'); map.getPane('pane__5').style.zIndex = 405; map.getPane('pane__5').style['mix-blend-mode'] = 'normal';
         var layer__5 = new L.geoJson(json__5, { attribution: '', interactive: true, dataVar: 'json__5', layerName: 'layer__5', pane: 'pane__5', onEachFeature: pop__5, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__5_0(feature)); } });
         bounds_group.addLayer(layer__5); map.addLayer(layer__5);
 
-        // --- СЛОЙ 6 ---
-        function pop__6(feature, layer) {
-            var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
-        }
-        function style__6_0() { return { pane: 'pane__6', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(225,89,137,1.0)', interactive: true }; }
+        function pop__6(feature, layer) { layer.bindPopup(buildPopup(feature), { maxHeight: 450, minWidth: 360 }); }
+        function style__6_0() { return { pane: 'pane__6', radius: 6.0, opacity: 1, color: 'rgba(255,255,255,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(225,89,137,1.0)', interactive: true }; }
         map.createPane('pane__6'); map.getPane('pane__6').style.zIndex = 406; map.getPane('pane__6').style['mix-blend-mode'] = 'normal';
         var layer__6 = new L.geoJson(json__6, { attribution: '', interactive: true, dataVar: 'json__6', layerName: 'layer__6', pane: 'pane__6', onEachFeature: pop__6, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__6_0(feature)); } });
         bounds_group.addLayer(layer__6); map.addLayer(layer__6);
 
-        // --- СЛОЙ 7 ---
-        function pop__7(feature, layer) {
-            var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
-        }
-        function style__7_0() { return { pane: 'pane__7', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(190,178,151,1.0)', interactive: true }; }
+        function pop__7(feature, layer) { layer.bindPopup(buildPopup(feature), { maxHeight: 450, minWidth: 360 }); }
+        function style__7_0() { return { pane: 'pane__7', radius: 6.0, opacity: 1, color: 'rgba(255,255,255,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(190,178,151,1.0)', interactive: true }; }
         map.createPane('pane__7'); map.getPane('pane__7').style.zIndex = 407; map.getPane('pane__7').style['mix-blend-mode'] = 'normal';
         var layer__7 = new L.geoJson(json__7, { attribution: '', interactive: true, dataVar: 'json__7', layerName: 'layer__7', pane: 'pane__7', onEachFeature: pop__7, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__7_0(feature)); } });
         bounds_group.addLayer(layer__7); map.addLayer(layer__7);
 
-        // --- СЛОЙ 8 ---
-        function pop__8(feature, layer) {
-            var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
-        }
-        function style__8_0() { return { pane: 'pane__8', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(133,182,111,1.0)', interactive: true }; }
+        function pop__8(feature, layer) { layer.bindPopup(buildPopup(feature), { maxHeight: 450, minWidth: 360 }); }
+        function style__8_0() { return { pane: 'pane__8', radius: 6.0, opacity: 1, color: 'rgba(255,255,255,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(133,182,111,1.0)', interactive: true }; }
         map.createPane('pane__8'); map.getPane('pane__8').style.zIndex = 408; map.getPane('pane__8').style['mix-blend-mode'] = 'normal';
         var layer__8 = new L.geoJson(json__8, { attribution: '', interactive: true, dataVar: 'json__8', layerName: 'layer__8', pane: 'pane__8', onEachFeature: pop__8, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__8_0(feature)); } });
         bounds_group.addLayer(layer__8); map.addLayer(layer__8);
 
-        // --- СЛОЙ 9 ---
-        function pop__9(feature, layer) {
-            var popupContent = '<table>\
-                    <tr><td class="visible-with-data" id="Основное средство" colspan="2"><strong>Основное средство</strong><br />' + (feature.properties['Основное средство'] !== null ? autolinker.link(String(feature.properties['Основное средство']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Инвентарный номер" colspan="2"><strong>Инвентарный номер</strong><br />' + (feature.properties['Инвентарный номер'] !== null ? autolinker.link(String(feature.properties['Инвентарный номер']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Счёт" colspan="2"><strong>Счёт</strong><br />' + (feature.properties['Счёт'] !== null ? autolinker.link(String(feature.properties['Счёт']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Количество" colspan="2"><strong>Количество</strong><br />' + (feature.properties['Количество'] !== null ? autolinker.link(String(feature.properties['Количество']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Балансовая стоимость (в руб.)" colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (feature.properties['Балансовая стоимость (в руб.)'] !== null ? autolinker.link(String(feature.properties['Балансовая стоимость (в руб.)']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="Статус" colspan="2"><strong>Статус</strong><br />' + (feature.properties['Статус'] !== null ? autolinker.link(String(feature.properties['Статус']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td colspan="2">' + (feature.properties['Фото 2'] !== null ? '<img loading="lazy" src="images/' + String(feature.properties['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>\
-                    <tr><td class="visible-with-data" id="МОЛ" colspan="2"><strong>МОЛ</strong><br />' + (feature.properties['МОЛ'] !== null ? autolinker.link(String(feature.properties['МОЛ']).replace(/'/g, '\'').toLocaleString()) : '') + '</td></tr>\
-                </table>';
-            var content = removeEmptyRowsFromPopupContent(popupContent, feature);
-            layer.on('popupopen', function(e) { addClassToPopupIfMedia(content, e.popup); });
-            layer.bindPopup(content, { maxHeight: 400 });
-        }
-        function style__9_0() { return { pane: 'pane__9', radius: 4.0, opacity: 1, color: 'rgba(35,35,35,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(114,155,111,1.0)', interactive: true }; }
+        function pop__9(feature, layer) { layer.bindPopup(buildPopup(feature), { maxHeight: 450, minWidth: 360 }); }
+        function style__9_0() { return { pane: 'pane__9', radius: 6.0, opacity: 1, color: 'rgba(255,255,255,1.0)', dashArray: '', lineCap: 'butt', lineJoin: 'miter', weight: 1, fill: true, fillOpacity: 1, fillColor: 'rgba(114,155,111,1.0)', interactive: true }; }
         map.createPane('pane__9'); map.getPane('pane__9').style.zIndex = 409; map.getPane('pane__9').style['mix-blend-mode'] = 'normal';
         var layer__9 = new L.geoJson(json__9, { attribution: '', interactive: true, dataVar: 'json__9', layerName: 'layer__9', pane: 'pane__9', onEachFeature: pop__9, pointToLayer: function (feature, latlng) { return L.circleMarker(latlng, style__9_0(feature)); } });
         bounds_group.addLayer(layer__9); map.addLayer(layer__9);
@@ -374,16 +334,13 @@
     </body>
 <script>
 map.whenReady(function() {
-    // --- 1. Создаем поле ввода и контейнер для подсказок ---
     var searchContainer = document.createElement('div');
-    searchContainer.style.cssText = 'position:absolute; top:10px; left:50px; z-index:1000; background: white; padding: 5px; border-radius: 4px; box-shadow: 0 1px 5px rgba(0,0,0,0.4);';
-    
+    searchContainer.style.cssText = 'position:absolute; top:10px; left:50px; z-index:1000; background: white; padding: 5px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);';
     var searchInput = document.createElement('input');
     searchInput.type = 'text';
     searchInput.placeholder = 'Поиск по номеру или названию...';
-    searchInput.style.cssText = 'width:250px; padding:5px; border: 1px solid #ccc; border-radius: 3px;';
+    searchInput.style.cssText = 'width:250px; padding:6px 8px; border: 1px solid #ccc; border-radius: 6px; font-size:14px;';
     searchInput.setAttribute('autocomplete', 'off');
-    
     searchContainer.appendChild(searchInput);
     document.body.appendChild(searchContainer);
 
@@ -391,7 +348,6 @@ map.whenReady(function() {
     suggestionsBox.id = 'search-suggestions';
     document.body.appendChild(suggestionsBox);
 
-    // --- 2. Собираем все уникальные значения для подсказок ---
     var allSuggestions = new Set();
     for (var id in map._layers) {
         var layer = map._layers[id];
@@ -404,34 +360,15 @@ map.whenReady(function() {
     }
     var suggestionsArray = Array.from(allSuggestions).sort();
 
-    // --- 3. Функция для генерации HTML-кода попапа (с loading="lazy") ---
     function getPopupHtml(feature, layerName) {
-        var p = feature.properties;
-        return '<table><tr><td colspan="2"><strong>Основное средство</strong><br />' + (p['Основное средство'] || '') + '</td></tr>' +
-               '<tr><td colspan="2"><strong>Инвентарный номер</strong><br />' + (p['Инвентарный номер'] || '') + '</td></tr>' +
-               '<tr><td colspan="2"><strong>Счёт</strong><br />' + (p['Счёт'] || '') + '</td></tr>' +
-               '<tr><td colspan="2"><strong>Количество</strong><br />' + (p['Количество'] || '') + '</td></tr>' +
-               '<tr><td colspan="2"><strong>Балансовая стоимость (в руб.)</strong><br />' + (p['Балансовая стоимость (в руб.)'] || '') + '</td></tr>' +
-               '<tr><td colspan="2"><strong>Статус</strong><br />' + (p['Статус'] || '') + '</td></tr>' +
-               '<tr><td colspan="2">' + (p['Фото'] ? '<img loading="lazy" src="images/' + String(p['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>' +
-               '<tr><td colspan="2">' + (p['Фото 2'] ? '<img loading="lazy" src="images/' + String(p['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '">' : '') + '</td></tr>' +
-               '<tr><td colspan="2"><strong>МОЛ</strong><br />' + (p['МОЛ'] || '') + '</td></tr></table>';
+        return buildPopup(feature);
     }
 
-    // --- 4. Логика отображения подсказок ---
     searchInput.addEventListener('input', function() {
         var query = this.value.toLowerCase().trim();
-        suggestionsBox.innerHTML = ''; 
-
-        if (query.length < 1) {
-            suggestionsBox.style.display = 'none';
-            return;
-        }
-
-        var matches = suggestionsArray.filter(function(item) {
-            return item.toLowerCase().includes(query);
-        }).slice(0, 15);
-
+        suggestionsBox.innerHTML = '';
+        if (query.length < 1) { suggestionsBox.style.display = 'none'; return; }
+        var matches = suggestionsArray.filter(function(item) { return item.toLowerCase().includes(query); }).slice(0, 15);
         if (matches.length > 0) {
             suggestionsBox.style.display = 'block';
             matches.forEach(function(match) {
@@ -439,15 +376,13 @@ map.whenReady(function() {
                 div.className = 'suggestion-item';
                 div.textContent = match;
                 div.addEventListener('click', function() {
-                    searchInput.value = match; 
-                    suggestionsBox.style.display = 'none'; 
-                    doSearch(match); 
+                    searchInput.value = match;
+                    suggestionsBox.style.display = 'none';
+                    doSearch(match);
                 });
                 suggestionsBox.appendChild(div);
             });
-        } else {
-            suggestionsBox.style.display = 'none';
-        }
+        } else { suggestionsBox.style.display = 'none'; }
     });
 
     document.addEventListener('click', function(e) {
@@ -456,37 +391,27 @@ map.whenReady(function() {
         }
     });
 
-    // --- 5. Функция поиска ---
     function doSearch(query) {
         if (!query) return;
         var found = false;
-
         for (var id in map._layers) {
             var layer = map._layers[id];
             if (layer.feature && layer.feature.properties) {
                 var props = layer.feature.properties;
-                var searchField = props['Search_Field'] || ''; 
-                
+                var searchField = props['Search_Field'] || '';
                 if (searchField.toLowerCase().includes(query.toLowerCase())) {
                     found = true;
-                    
-                    if (!map.hasLayer(layer)) map.addLayer(layer); 
+                    if (!map.hasLayer(layer)) map.addLayer(layer);
                     if (layer.getLatLng) map.setView(layer.getLatLng(), 18);
                     else if (layer.getBounds) map.fitBounds(layer.getBounds());
-                    
-                    var layerName = layer.options.layerName || "";
-                    var popupHtml = getPopupHtml(layer.feature, layerName);
-                    
+                    var popupHtml = getPopupHtml(layer.feature, layer.options.layerName || "");
                     if (popupHtml) {
                         if (layer.getPopup()) layer.unbindPopup();
-                        layer.bindPopup(popupHtml, { maxHeight: 400 }).openPopup();
-                        
+                        layer.bindPopup(popupHtml, { maxHeight: 450, minWidth: 360 }).openPopup();
                         setTimeout(function() {
                             if (layer.getPopup()) {
                                 var popupBounds = layer.getPopup().getBounds();
-                                if (popupBounds) {
-                                    map.panInsideBounds(popupBounds, { padding: [50, 50] }); 
-                                }
+                                if (popupBounds) map.panInsideBounds(popupBounds, { padding: [50, 50] });
                             }
                         }, 100);
                     }
@@ -498,13 +423,9 @@ map.whenReady(function() {
     }
 
     searchInput.addEventListener('keypress', function(e) {
-        if (e.key === 'Enter') {
-            suggestionsBox.style.display = 'none'; 
-            doSearch(this.value);
-        }
+        if (e.key === 'Enter') { suggestionsBox.style.display = 'none'; doSearch(this.value); }
     });
 
-    // --- ДОБАВЛЯЕМ КНОПКУ МОЕ МЕСТОПОЛОЖЕНИЕ ---
     var locateControl = L.control.locate({
         position: 'topleft',
         drawCircle: true,
@@ -520,8 +441,6 @@ map.whenReady(function() {
         icon: 'fa fa-location-arrow',
         iconLoading: 'fa fa-spinner fa-spin'
     }).addTo(map);
-    // -------------------------------------------------------------------------
-
-}); // <-- Эта скобка закрывает map.whenReady
+});
 </script>
 </html>
