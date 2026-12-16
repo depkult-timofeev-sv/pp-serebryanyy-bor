@@ -441,38 +441,26 @@ map.whenReady(function() {
         icon: 'fa fa-location-arrow',
         iconLoading: 'fa fa-spinner fa-spin'
     }).addTo(map);
-        // --- Автоматически обновляем размер попапа после загрузки фото ---
+           // --- Обновляем размер попапа после загрузки фото (без MutationObserver) ---
     map.on('popupopen', function(e) {
         var popup = e.popup;
         var content = popup.getElement();
         if (!content) return;
 
-        // Для уже загруженных (из кэша) фото
         var imgs = content.querySelectorAll('img');
         imgs.forEach(function(img) {
             if (img.complete && img.naturalHeight > 0) {
-                popup.update();
+                // Уже загружено из кэша
+                setTimeout(function() { popup.update(); }, 50);
             } else {
                 img.addEventListener('load', function() {
-                    popup.update();
-                });
+                    setTimeout(function() { popup.update(); }, 50);
+                }, { once: true });
                 img.addEventListener('error', function() {
-                    popup.update();
-                });
+                    setTimeout(function() { popup.update(); }, 50);
+                }, { once: true });
             }
         });
-
-        // Наблюдатель за изменениями DOM (на случай lazy-загрузки)
-        if (window.MutationObserver) {
-            var observer = new MutationObserver(function() {
-                popup.update();
-            });
-            observer.observe(content, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
-            // Отключаем наблюдатель при закрытии попапа
-            map.once('popupclose', function() {
-                observer.disconnect();
-            });
-        }
     });
 });
 </script>
