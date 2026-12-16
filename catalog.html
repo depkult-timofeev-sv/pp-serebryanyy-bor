@@ -268,8 +268,8 @@ typeSelect.addEventListener('change', applyFilters);
 statusSelect.addEventListener('change', applyFilters);
 
 function buildPopup(o) {
-    var photo = o.photo ? '<img class="card-photo" src="images/' + String(o.photo).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onclick="window.open(this.src, \'_blank\')">' : '';
-    var photo2 = o.photo2 ? '<img class="card-photo" src="images/' + String(o.photo2).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onclick="window.open(this.src, \'_blank\')">' : '';
+    var photo = o.photo ? '<img class="card-photo" src="images/' + String(o.photo).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onclick="this.classList.toggle(\'expanded\')">' : '';
+    var photo2 = o.photo2 ? '<img class="card-photo" src="images/' + String(o.photo2).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onclick="this.classList.toggle(\'expanded\')">' : '';
     var photos = photo + photo2;
     return '<div class="card-mini">' +
         (photos ? photos : '<div class="card-no-photo">Нет фото</div>') +
