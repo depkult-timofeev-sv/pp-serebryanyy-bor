@@ -239,8 +239,8 @@
         // --- УНИВЕРСАЛЬНЫЙ ГЕНЕРАТОР КАРТОЧКИ ---
         function buildPopup(feature) {
             var p = feature.properties;
-            var photo = p['Фото'] ? '<img loading="lazy" class="card-photo" src="images/' + String(p['Фото']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onclick="window.open(this.src, \'_blank\')">' : '';
-            var photo2 = p['Фото 2'] ? '<img loading="lazy" class="card-photo" src="images/' + String(p['Фото 2']).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;') + '" onclick="window.open(this.src, \'_blank\')">' : '';
+           var photo = p['Фото'] ? '<img class="card-photo" src="images/' + ... + '" onclick="window.open(this.src, \'_blank\')">' : '';
+var photo2 = p['Фото 2'] ? '<img class="card-photo" src="images/' + ... + '" onclick="window.open(this.src, \'_blank\')">' : '';
             return '<div class="card-header">' +
                 '<div class="card-title">' + (p['Основное средство'] || 'Объект') + '</div>' +
                 (p['Инвентарный номер'] ? '<span class="card-inv">Инв. № ' + p['Инвентарный номер'] + '</span>' : '') +
