@@ -5,10 +5,9 @@
     <meta name="viewport" content="initial-scale=1,maximum-scale=1,width=device-width">
     <title>Каталог имущества — ПП «Серебряный Бор»</title>
     <link rel="stylesheet" href="css/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.css" />
     <style>
-        .leaflet-attribution-flag {
-    display: none !important;
-}
+        .leaflet-attribution-flag { display: none !important; }
         * { box-sizing: border-box; }
         html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; }
         .app { display: flex; height: 100%; }
@@ -48,7 +47,6 @@
         .card-mini-footer { text-align: center; }
         .card-mini-inv { display: inline-block; background: #eef5ee; color: #2f6b3a; border-radius: 6px; padding: 2px 8px; font-size: 12px; }
 
-        /* Лайтбокс */
         .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; display: none; align-items: center; justify-content: center; cursor: zoom-out; }
         .lightbox.active { display: flex; }
         .lightbox img { max-width: 92vw; max-height: 92vh; border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
@@ -56,8 +54,10 @@
 
         @media (max-width: 800px) {
             .app { flex-direction: column; }
-            .sidebar { width: 100%; max-width: none; height: 50%; border-right: none; border-bottom: 1px solid #e0e0e0; }
-            .map-pane { height: 50%; }
+            .sidebar { width: 100%; max-width: none; height: 40%; border-right: none; border-bottom: 1px solid #e0e0e0; }
+            .map-pane { height: 60%; }
+            table th:nth-child(3), table td:nth-child(3),
+            table th:nth-child(4), table td:nth-child(4) { display: none; }
         }
     </style>
 </head>
@@ -97,13 +97,14 @@
     </div>
 </div>
 
-<!-- Лайтбокс -->
 <div class="lightbox" id="lightbox" onclick="this.classList.remove('active')">
     <span class="lightbox-close">×</span>
     <img id="lightboxImg" src="" alt="">
 </div>
 
+<!-- Сначала Leaflet, потом locatecontrol -->
 <script src="js/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.js"></script>
 <script src="data/_1.js"></script>
 <script src="data/_2.js"></script>
 <script src="data/_3.js"></script>
@@ -117,6 +118,23 @@
 <script>
 var map = L.map('map', { zoomControl: true }).fitBounds([[55.771789559512875,37.40423625425015],[55.78866974518819,37.46235994016465]]);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 28, minZoom: 1 }).addTo(map);
+
+// Кнопка геолокации
+L.control.locate({
+    position: 'topleft',
+    drawCircle: true,
+    follow: true,
+    setView: 'untilPan',
+    keepCurrentZoomLevel: true,
+    locateOptions: { enableHighAccuracy: true },
+    strings: {
+        title: "Найти мое местоположение",
+        popup: "Вы находитесь в пределах {distance} {unit} от этой точки",
+        outsideMapBoundsMsg: "Вы находитесь за пределами карты"
+    },
+    icon: '📍',
+    iconLoading: '⏳'
+}).addTo(map);
 
 var allObjects = [];
 var layerById = {};
@@ -245,7 +263,7 @@ function renderTable() {
                 var popup = o.layer.getPopup();
                 if (popup) {
                     var bounds = popup.getBounds();
-                    if (bounds) map.panInsideBounds(bounds, { padding: [40, 40] });
+                    if (bounds) map.panInsideBounds(bounds, { paddingTopLeft: [20, 120], paddingBottomRight: [20, 20] });
                 }
             }, 650);
         });
