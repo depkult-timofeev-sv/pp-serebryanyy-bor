@@ -6,6 +6,21 @@
     <title>Каталог имущества — ПП «Серебряный Бор»</title>
     <link rel="stylesheet" href="css/leaflet.css">
     <style>
+        .card-photo {
+    width: 100%;
+    max-height: 160px;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    display: block;
+    cursor: pointer;
+    transition: max-height 0.25s ease;
+}
+.card-photo.expanded {
+    max-height: 420px;
+    object-fit: contain;
+    background: #f5f5f5;
+}
         .card-mini { padding: 8px; }
 .card-photo { width: 100%; max-height: 160px; object-fit: cover; border-radius: 8px; margin-bottom: 6px; display: block; cursor: pointer; }
 .card-no-photo { text-align: center; color: #999; font-size: 13px; padding: 20px 0; }
