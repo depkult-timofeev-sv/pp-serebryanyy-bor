@@ -100,6 +100,10 @@
             .leaflet-popup-content { width: 240px !important; }
             .card-photo { max-height: 220px; }
         }
+        .sidebar.open ~ .map-pane .mobile-toggle,
+body.catalog-open .mobile-toggle {
+    display: none;
+}
     </style>
 </head>
 <body>
@@ -107,6 +111,7 @@
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <h1>Имущество ПП «Серебряный Бор»</h1>
+            <button id="closeCatalog" style="background:none; border:none; font-size:24px; cursor:pointer; color:#888;">×</button>
             <div class="filters">
                 <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
                 <select id="typeFilter"><option value="">Все типы</option></select>
@@ -330,6 +335,12 @@ statusSelect.addEventListener('change', applyFilters);
 
 mobileToggle.addEventListener('click', function() {
     sidebar.classList.add('open');
+    mobileToggle.style.display = 'none';
+});
+
+document.getElementById('closeCatalog').addEventListener('click', function() {
+    sidebar.classList.remove('open');
+    mobileToggle.style.display = 'block';
 });
 
 function buildPopup(o) {
