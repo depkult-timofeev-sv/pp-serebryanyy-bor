@@ -98,34 +98,29 @@
         }
 
 .back-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #eef5ee;
+    display: inline-block;
+    font-size: 12px;
     color: #2f6b3a;
     text-decoration: none;
-    font-size: 16px;
-    font-weight: 600;
-    flex-shrink: 0;
-    transition: background 0.2s ease, transform 0.2s ease;
+    font-weight: 500;
+    margin-bottom: 2px;
+    transition: color 0.2s ease;
 }
 .back-link:hover {
-    background: #dcebdc;
-    transform: translateX(-2px);
+    color: #1f4d2e;
+    text-decoration: underline;
 }
+
     </style>
 </head>
 <body>
 <div class="app">
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-        <a href="https://depkult-timofeev-sv.github.io/maps-hub/" class="back-link" title="Ко всем территориям">←</a>
-        <h1 style="margin:0; flex:1;">Имущество ...</h1>
-        <button id="closeCatalog" ...>×</button>
+    <a href="https://depkult-timofeev-sv.github.io/maps-hub/" class="back-link">← Все территории</a>
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+        <h1 style="margin:0;">Имущество ПП «Серебряный Бор»</h1>
+        <button id="closeCatalog" style="background:none; border:none; font-size:26px; cursor:pointer; color:#888; line-height:1;">×</button>
     </div>
             <div class="filters">
                 <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
