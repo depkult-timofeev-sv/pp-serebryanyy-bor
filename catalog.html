@@ -28,6 +28,25 @@
         .filters input, .filters select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; text-overflow: ellipsis; }
         .counter { font-size: 12px; color: #888; margin-top: 6px; }
 
+        .search-wrap { position: relative; }
+        .search-wrap input { padding-right: 32px; }
+        .search-clear {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: none;
+            color: #999;
+            font-size: 18px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 4px;
+            display: none;
+        }
+        .search-wrap input:not(:placeholder-shown) + .search-clear { display: block; }
+        .search-clear:hover { color: #333; }
+
         .table-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
         table { width: 100%; border-collapse: collapse; font-size: 13px; }
         thead th { position: sticky; top: 0; background: #f6f8f6; text-align: left; padding: 8px 10px; font-weight: 600; color: #333; border-bottom: 1px solid #ddd; cursor: pointer; user-select: none; }
@@ -74,16 +93,21 @@
 
         @media (max-width: 800px) {
             .app { flex-direction: column; }
+
             .sidebar {
                 position: fixed; inset: 0; width: 100%; max-width: none; height: 100%;
                 z-index: 1100; transform: translateY(100%);
                 border-right: none;
             }
             .sidebar.open { transform: translateY(0); }
+
             .map-pane { width: 100%; height: 100%; }
+
             .mobile-toggle { display: block; }
+
             table th:nth-child(3), table td:nth-child(3),
             table th:nth-child(4), table td:nth-child(4) { display: none; }
+
             .leaflet-popup-content { width: 240px !important; }
             .card-photo { max-height: 220px; }
         }
@@ -113,7 +137,10 @@
                 <button id="closeCatalog" style="background:none; border:none; font-size:26px; cursor:pointer; color:#888; line-height:1;">×</button>
             </div>
             <div class="filters">
-                <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
+                <div class="search-wrap">
+                    <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
+                    <button type="button" class="search-clear" id="searchClear" title="Очистить поиск">×</button>
+                </div>
                 <select id="typeFilter"><option value="">Все типы</option></select>
                 <select id="statusFilter"><option value="">Все статусы</option></select>
                 <select id="accountFilter"><option value="">Все счета</option></select>
@@ -253,6 +280,7 @@ var statusSelect = document.getElementById('statusFilter');
 var accountFilter = document.getElementById('accountFilter');
 var molFilter = document.getElementById('molFilter');
 var searchInput = document.getElementById('searchInput');
+var searchClear = document.getElementById('searchClear');
 var tbody = document.getElementById('tbody');
 var counter = document.getElementById('counter');
 var pageInfo = document.getElementById('pageInfo');
@@ -288,14 +316,12 @@ function updateCascade() {
     var acc = accountFilter.value;
     var mol = molFilter.value;
 
-    // МОЛ фильтруем по выбранному счёту
     var molPool = allObjects.filter(function(o) {
         return !acc || o.account === acc;
     });
     var mols = Array.from(new Set(molPool.map(function(o) { return o.mol; }).filter(Boolean))).sort();
     fillSelect(molFilter, mols, 'Все МОЛ');
 
-    // Счета фильтруем по выбранному МОЛ
     var accPool = allObjects.filter(function(o) {
         return !mol || o.mol === mol;
     });
@@ -357,7 +383,7 @@ function renderTable() {
             tr.classList.add('active');
 
             sidebar.classList.remove('open');
-            mobileToggle.style.display = 'block';
+            showMobileToggle();
 
             map.flyTo(o.latlng, 18, { duration: 0.6 });
             setTimeout(function() {
@@ -378,9 +404,28 @@ function renderTable() {
     nextBtn.disabled = currentPage >= totalPages;
 }
 
+function showMobileToggle() {
+    if (window.innerWidth <= 800) {
+        mobileToggle.style.display = 'block';
+    } else {
+        mobileToggle.style.display = '';
+    }
+}
+
 prevBtn.addEventListener('click', function() { if (currentPage > 1) { currentPage--; renderTable(); } });
 nextBtn.addEventListener('click', function() { var tp = Math.ceil(filtered.length / pageSize); if (currentPage < tp) { currentPage++; renderTable(); } });
-searchInput.addEventListener('input', applyFilters);
+
+searchInput.addEventListener('input', function() {
+    searchClear.style.display = searchInput.value ? 'block' : 'none';
+    applyFilters();
+});
+
+searchClear.addEventListener('click', function() {
+    searchInput.value = '';
+    searchClear.style.display = 'none';
+    applyFilters();
+});
+
 typeSelect.addEventListener('change', applyFilters);
 statusSelect.addEventListener('change', applyFilters);
 
@@ -400,7 +445,16 @@ mobileToggle.addEventListener('click', function() {
 
 closeCatalog.addEventListener('click', function() {
     sidebar.classList.remove('open');
-    mobileToggle.style.display = 'block';
+    showMobileToggle();
+});
+
+window.addEventListener('resize', function() {
+    if (window.innerWidth > 800) {
+        sidebar.classList.remove('open');
+        mobileToggle.style.display = 'none';
+    } else if (!sidebar.classList.contains('open')) {
+        mobileToggle.style.display = 'block';
+    }
 });
 
 function buildPopup(o) {
