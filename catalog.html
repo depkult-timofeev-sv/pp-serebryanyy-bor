@@ -138,6 +138,7 @@
                         <th data-sort="name">Название</th>
                         <th data-sort="type">Тип</th>
                         <th data-sort="status">Статус</th>
+			<th data-sort="account">Счёт</th>
                     </tr>
                 </thead>
                 <tbody id="tbody"></tbody>
@@ -234,6 +235,7 @@ function addLayerToMap(json, layerName, typeName) {
                 name: p['Основное средство'] || '',
                 type: p['Тип'] || typeName || '',
                 status: p['Статус'] || '',
+		account: p['Счёт'] || '',
                 mol: p['МОЛ'] || '',
                 photo: p['Фото'] || '',
                 photo2: p['Фото 2'] || '',
@@ -322,7 +324,7 @@ function renderTable() {
     tbody.innerHTML = '';
     pageItems.forEach(function(o) {
         var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td><td>' + o.type + '</td><td>' + o.status + '</td>';
+        tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td><td>' + o.type + '</td><td>' + o.status + '</td><td>' + o.account + '</td>';
         tr.addEventListener('click', function() {
             document.querySelectorAll('tbody tr').forEach(function(r) { r.classList.remove('active'); });
             tr.classList.add('active');
