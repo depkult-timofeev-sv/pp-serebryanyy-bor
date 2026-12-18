@@ -367,11 +367,9 @@ function buildPopup(o) {
     if (o.photo) photos.push('images/' + String(o.photo).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;'));
     if (o.photo2) photos.push('images/' + String(o.photo2).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;'));
 
-    var molHtml = o.mol ? '<div class="card-mol"><strong>МОЛ</strong>' + o.mol + '</div>' : '';
 
     if (photos.length === 0) {
         return '<div class="card-mini"><div class="card-no-photo">Нет фото</div>' +
-               molHtml +
                (o.inv ? '<div class="card-mini-footer"><span class="card-mini-inv">Инв. № ' + o.inv + '</span></div>' : '') +
                '</div>';
     }
@@ -386,7 +384,7 @@ function buildPopup(o) {
         thumbs += '</div>';
     }
 
-    return '<div class="card-mini">' + main + thumbs + molHtml +
+    return '<div class="card-mini">' + main + thumbs +
            (o.inv ? '<div class="card-mini-footer"><span class="card-mini-inv">Инв. № ' + o.inv + '</span></div>' : '') +
            '</div>';
 }
