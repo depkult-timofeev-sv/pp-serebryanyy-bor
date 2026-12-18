@@ -126,7 +126,8 @@
                 <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
                 <select id="typeFilter"><option value="">Все типы</option></select>
                 <select id="statusFilter"><option value="">Все статусы</option></select>
-		<select id="molFilter"><option value="">Все МОЛ</option></select>
+                <select id="accountFilter"><option value="">Все счета</option></select>
+                <select id="molFilter"><option value="">Все МОЛ</option></select>
             </div>
             <div class="counter" id="counter"></div>
         </div>
@@ -176,8 +177,8 @@
 <script>
 var map = L.map('map', { zoomControl: true }).fitBounds([[55.771789559512875,37.40423625425015],[55.78866974518819,37.46235994016465]]);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    maxZoom: 28,        // разрешаем зумить до 28
-    maxNativeZoom: 19,  // но реальные тайлы есть только до 19
+    maxZoom: 28,
+    maxNativeZoom: 19,
     minZoom: 1
 }).addTo(map);
 
@@ -260,6 +261,8 @@ addLayerToMap(json__9, 'layer__9', 'Оборудование и инвентар
 
 var typeSelect = document.getElementById('typeFilter');
 var statusSelect = document.getElementById('statusFilter');
+var accountFilter = document.getElementById('accountFilter');
+var molFilter = document.getElementById('molFilter');
 var searchInput = document.getElementById('searchInput');
 var tbody = document.getElementById('tbody');
 var counter = document.getElementById('counter');
@@ -269,15 +272,47 @@ var nextBtn = document.getElementById('nextBtn');
 var sidebar = document.getElementById('sidebar');
 var mobileToggle = document.getElementById('mobileToggle');
 var closeCatalog = document.getElementById('closeCatalog');
-var molFilter = document.getElementById('molFilter');
 
 var types = Array.from(new Set(allObjects.map(function(o) { return o.type; }).filter(Boolean))).sort();
 var statuses = Array.from(new Set(allObjects.map(function(o) { return o.status; }).filter(Boolean))).sort();
 types.forEach(function(t) { var opt = document.createElement('option'); opt.value = t; opt.textContent = t; typeSelect.appendChild(opt); });
 statuses.forEach(function(s) { var opt = document.createElement('option'); opt.value = s; opt.textContent = s; statusSelect.appendChild(opt); });
 
-var mols = Array.from(new Set(allObjects.map(function(o) { return o.mol; }).filter(Boolean))).sort();
-mols.forEach(function(m) { var opt = document.createElement('option'); opt.value = m; opt.textContent = m; molFilter.appendChild(opt); });
+var allMols = Array.from(new Set(allObjects.map(function(o) { return o.mol; }).filter(Boolean))).sort();
+var allAccounts = Array.from(new Set(allObjects.map(function(o) { return o.account; }).filter(Boolean))).sort();
+
+function fillSelect(select, values, placeholder) {
+    var current = select.value;
+    select.innerHTML = '<option value="">' + placeholder + '</option>';
+    values.forEach(function(v) {
+        var opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        select.appendChild(opt);
+    });
+    if (current && values.indexOf(current) !== -1) {
+        select.value = current;
+    }
+}
+
+function updateCascade() {
+    var acc = accountFilter.value;
+    var mol = molFilter.value;
+
+    // МОЛ фильтруем по выбранному счёту
+    var molPool = allObjects.filter(function(o) {
+        return !acc || o.account === acc;
+    });
+    var mols = Array.from(new Set(molPool.map(function(o) { return o.mol; }).filter(Boolean))).sort();
+    fillSelect(molFilter, mols, 'Все МОЛ');
+
+    // Счета фильтруем по выбранному МОЛ
+    var accPool = allObjects.filter(function(o) {
+        return !mol || o.mol === mol;
+    });
+    var accounts = Array.from(new Set(accPool.map(function(o) { return o.account; }).filter(Boolean))).sort();
+    fillSelect(accountFilter, accounts, 'Все счета');
+}
 
 var currentPage = 1;
 var pageSize = 50;
@@ -288,10 +323,12 @@ function applyFilters() {
     var type = typeSelect.value;
     var status = statusSelect.value;
     var mol = molFilter.value;
+    var account = accountFilter.value;
     filtered = allObjects.filter(function(o) {
         if (type && o.type !== type) return false;
         if (status && o.status !== status) return false;
         if (mol && o.mol !== mol) return false;
+        if (account && o.account !== account) return false;
         if (q && !o.search.toLowerCase().includes(q) && !o.name.toLowerCase().includes(q) && !o.inv.toLowerCase().includes(q)) return false;
         return true;
     });
@@ -299,6 +336,7 @@ function applyFilters() {
     renderTable();
     syncMapWithFilter();
 }
+
 function syncMapWithFilter() {
     allObjects.forEach(function(o) {
         if (o.layer.setStyle) o.layer.setStyle({ opacity: 0, fillOpacity: 0 });
@@ -356,7 +394,15 @@ nextBtn.addEventListener('click', function() { var tp = Math.ceil(filtered.lengt
 searchInput.addEventListener('input', applyFilters);
 typeSelect.addEventListener('change', applyFilters);
 statusSelect.addEventListener('change', applyFilters);
-molFilter.addEventListener('change', applyFilters);
+
+accountFilter.addEventListener('change', function() {
+    updateCascade();
+    applyFilters();
+});
+molFilter.addEventListener('change', function() {
+    updateCascade();
+    applyFilters();
+});
 
 mobileToggle.addEventListener('click', function() {
     sidebar.classList.add('open');
@@ -372,7 +418,6 @@ function buildPopup(o) {
     var photos = [];
     if (o.photo) photos.push('images/' + String(o.photo).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;'));
     if (o.photo2) photos.push('images/' + String(o.photo2).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;'));
-
 
     if (photos.length === 0) {
         return '<div class="card-mini"><div class="card-no-photo">Нет фото</div>' +
@@ -414,6 +459,7 @@ allObjects.forEach(function(o) {
     o.layer.bindPopup(buildPopup(o), { maxHeight: 400, minWidth: 240 });
 });
 
+updateCascade();
 applyFilters();
 </script>
 </body>
