@@ -127,6 +127,8 @@
                 <select id="typeFilter"><option value="">Все типы</option></select>
                 <select id="statusFilter"><option value="">Все статусы</option></select>
 		<select id="molFilter"><option value="">Все МОЛ</option></select>
+		<select id="accountFilter"><option value="">Все счета</option></select>
+
             </div>
             <div class="counter" id="counter"></div>
         </div>
@@ -138,7 +140,6 @@
                         <th data-sort="name">Название</th>
                         <th data-sort="type">Тип</th>
                         <th data-sort="status">Статус</th>
-			<th data-sort="account">Счёт</th>
                     </tr>
                 </thead>
                 <tbody id="tbody"></tbody>
@@ -270,6 +271,11 @@ var sidebar = document.getElementById('sidebar');
 var mobileToggle = document.getElementById('mobileToggle');
 var closeCatalog = document.getElementById('closeCatalog');
 var molFilter = document.getElementById('molFilter');
+var accountFilter = document.getElementById('accountFilter');
+var type = typeSelect.value;
+var status = statusSelect.value;
+var mol = molFilter.value;
+var account = accountFilter.value;
 
 var types = Array.from(new Set(allObjects.map(function(o) { return o.type; }).filter(Boolean))).sort();
 var statuses = Array.from(new Set(allObjects.map(function(o) { return o.status; }).filter(Boolean))).sort();
@@ -280,6 +286,34 @@ var mols = Array.from(new Set(allObjects.map(function(o) { return o.mol; }).filt
 mols.forEach(function(m) { var opt = document.createElement('option'); opt.value = m; opt.textContent = m; molFilter.appendChild(opt); });
 
 var currentPage = 1;
+function fillSelect(select, values, placeholder) {
+    select.innerHTML = '<option value="">' + placeholder + '</option>';
+    values.forEach(function(v) {
+        var opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        select.appendChild(opt);
+    });
+}
+
+function getTypesFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.type; }).filter(Boolean))).sort();
+}
+function getStatusesFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.status; }).filter(Boolean))).sort();
+}
+function getMolsFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.mol; }).filter(Boolean))).sort();
+}
+function getAccountsFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.account; }).filter(Boolean))).sort(function(a, b) { return a - b; });
+}
+
+// Первичное заполнение
+fillSelect(typeSelect, getTypesFor(allObjects), 'Все типы');
+fillSelect(statusSelect, getStatusesFor(allObjects), 'Все статусы');
+fillSelect(molFilter, getMolsFor(allObjects), 'Все МОЛ');
+fillSelect(accountFilter, getAccountsFor(allObjects), 'Все счета');
 var pageSize = 50;
 var filtered = allObjects.slice();
 
@@ -288,133 +322,53 @@ function applyFilters() {
     var type = typeSelect.value;
     var status = statusSelect.value;
     var mol = molFilter.value;
+    var account = accountFilter.value;
+
+    // Счёт — независимый фильтр, всегда полный список
+    var currentAccount = accountFilter.value;
+    fillSelect(accountFilter, getAccountsFor(allObjects), 'Все счета');
+    accountFilter.value = currentAccount;
+    account = accountFilter.value;
+
+    // МОЛ зависит от счёта
+    var poolForMols = account ? allObjects.filter(function(o) { return String(o.account) === String(account); }) : allObjects;
+    var currentMol = molFilter.value;
+    fillSelect(molFilter, getMolsFor(poolForMols), 'Все МОЛ');
+
+    if (currentMol && getMolsFor(poolForMols).indexOf(currentMol) === -1) {
+        molFilter.value = '';
+    } else {
+        molFilter.value = currentMol;
+    }
+    mol = molFilter.value;
+
+    // Тип и статус зависят от МОЛ
+    var poolForTypes = mol ? allObjects.filter(function(o) { return o.mol === mol; }) : allObjects;
+    var poolForStatuses = mol ? poolForTypes : allObjects;
+
+    var currentType = typeSelect.value;
+    var currentStatus = statusSelect.value;
+    fillSelect(typeSelect, getTypesFor(poolForTypes), 'Все типы');
+    fillSelect(statusSelect, getStatusesFor(poolForStatuses), 'Все статусы');
+
+    if (currentType && getTypesFor(poolForTypes).indexOf(currentType) === -1) typeSelect.value = ''; else typeSelect.value = currentType;
+    if (currentStatus && getStatusesFor(poolForStatuses).indexOf(currentStatus) === -1) statusSelect.value = ''; else statusSelect.value = currentStatus;
+
+    type = typeSelect.value;
+    status = statusSelect.value;
+
     filtered = allObjects.filter(function(o) {
         if (type && o.type !== type) return false;
         if (status && o.status !== status) return false;
         if (mol && o.mol !== mol) return false;
+        if (account && String(o.account) !== String(account)) return false;
         if (q && !o.search.toLowerCase().includes(q) && !o.name.toLowerCase().includes(q) && !o.inv.toLowerCase().includes(q)) return false;
         return true;
     });
+
     currentPage = 1;
     renderTable();
     syncMapWithFilter();
-}
-function syncMapWithFilter() {
-    allObjects.forEach(function(o) {
-        if (o.layer.setStyle) o.layer.setStyle({ opacity: 0, fillOpacity: 0 });
-        if (o.layer._path) o.layer._path.style.pointerEvents = 'none';
-    });
-    filtered.forEach(function(o) {
-        if (o.layer.setStyle) o.layer.setStyle({ opacity: 1, fillOpacity: 1 });
-        if (o.layer._path) o.layer._path.style.pointerEvents = 'auto';
-    });
-    if (filtered.length > 0) {
-        var bounds = L.latLngBounds(filtered.map(function(o) { return o.latlng; }));
-        map.fitBounds(bounds.pad(0.1));
-    }
-}
-
-function renderTable() {
-    var total = filtered.length;
-    var totalPages = Math.max(1, Math.ceil(total / pageSize));
-    if (currentPage > totalPages) currentPage = totalPages;
-    var start = (currentPage - 1) * pageSize;
-    var pageItems = filtered.slice(start, start + pageSize);
-
-    tbody.innerHTML = '';
-    pageItems.forEach(function(o) {
-        var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td><td>' + o.type + '</td><td>' + o.status + '</td><td>' + o.account + '</td>';
-        tr.addEventListener('click', function() {
-            document.querySelectorAll('tbody tr').forEach(function(r) { r.classList.remove('active'); });
-            tr.classList.add('active');
-
-            sidebar.classList.remove('open');
-            mobileToggle.style.display = 'block';
-
-            map.flyTo(o.latlng, 18, { duration: 0.6 });
-            setTimeout(function() {
-                o.layer.openPopup();
-                var popup = o.layer.getPopup();
-                if (popup) {
-                    var bounds = popup.getBounds();
-                    if (bounds) map.panInsideBounds(bounds, { paddingTopLeft: [20, 20], paddingBottomRight: [20, 20] });
-                }
-            }, 650);
-        });
-        tbody.appendChild(tr);
-    });
-
-    counter.textContent = 'Показано ' + pageItems.length + ' из ' + total;
-    pageInfo.textContent = 'Стр. ' + currentPage + ' из ' + totalPages;
-    prevBtn.disabled = currentPage <= 1;
-    nextBtn.disabled = currentPage >= totalPages;
-}
-
-prevBtn.addEventListener('click', function() { if (currentPage > 1) { currentPage--; renderTable(); } });
-nextBtn.addEventListener('click', function() { var tp = Math.ceil(filtered.length / pageSize); if (currentPage < tp) { currentPage++; renderTable(); } });
-searchInput.addEventListener('input', applyFilters);
-typeSelect.addEventListener('change', applyFilters);
-statusSelect.addEventListener('change', applyFilters);
-molFilter.addEventListener('change', applyFilters);
-
-mobileToggle.addEventListener('click', function() {
-    sidebar.classList.add('open');
-    mobileToggle.style.display = 'none';
-});
-
-closeCatalog.addEventListener('click', function() {
-    sidebar.classList.remove('open');
-    mobileToggle.style.display = 'block';
-});
-
-function buildPopup(o) {
-    var photos = [];
-    if (o.photo) photos.push('images/' + String(o.photo).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;'));
-    if (o.photo2) photos.push('images/' + String(o.photo2).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;'));
-
-
-    if (photos.length === 0) {
-        return '<div class="card-mini"><div class="card-no-photo">Нет фото</div>' +
-               (o.inv ? '<div class="card-mini-footer"><span class="card-mini-inv">Инв. № ' + o.inv + '</span></div>' : '') +
-               '</div>';
-    }
-
-    var main = '<img class="card-photo" id="cardMainPhoto" src="' + photos[0] + '" onclick="openLightbox(this.src)">';
-    var thumbs = '';
-    if (photos.length > 1) {
-        thumbs = '<div class="card-thumbs">';
-        photos.forEach(function(src, i) {
-            thumbs += '<img class="card-thumb' + (i === 0 ? ' active' : '') + '" src="' + src + '" onclick="switchPhoto(this, \'' + src + '\')">';
-        });
-        thumbs += '</div>';
-    }
-
-    return '<div class="card-mini">' + main + thumbs +
-           (o.inv ? '<div class="card-mini-footer"><span class="card-mini-inv">Инв. № ' + o.inv + '</span></div>' : '') +
-           '</div>';
-}
-
-window.switchPhoto = function(el, src) {
-    var main = document.getElementById('cardMainPhoto');
-    if (main) main.src = src;
-    var thumbs = el.parentNode.querySelectorAll('.card-thumb');
-    thumbs.forEach(function(t) { t.classList.remove('active'); });
-    el.classList.add('active');
-};
-
-window.openLightbox = function(src) {
-    var lb = document.getElementById('lightbox');
-    var img = document.getElementById('lightboxImg');
-    img.src = src;
-    lb.classList.add('active');
-};
-
-allObjects.forEach(function(o) {
-    o.layer.bindPopup(buildPopup(o), { maxHeight: 400, minWidth: 240 });
-});
-
-applyFilters();
-</script>
+}</script>
 </body>
 </html>
