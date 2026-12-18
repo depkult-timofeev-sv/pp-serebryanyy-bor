@@ -112,6 +112,11 @@
             .card-photo { max-height: 220px; }
         }
 
+        /* Скрываем крестик закрытия каталога на ПК */
+        @media (min-width: 801px) {
+            #closeCatalog { display: none !important; }
+        }
+
         .back-link {
             display: inline-block;
             font-size: 12px;
