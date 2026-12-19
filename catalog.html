@@ -22,11 +22,31 @@
         .map-pane { flex: 1; position: relative; }
         #map { position: absolute; inset: 0; }
 
-        .sidebar-header { padding: 14px 16px 10px; border-bottom: 1px solid #eee; }
-        .sidebar-header h1 { font-size: 16px; margin: 0 0 8px; color: #2f6b3a; }
-        .filters { display: flex; flex-direction: column; gap: 8px; }
-        .filters input, .filters select { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; text-overflow: ellipsis; }
-        .counter { font-size: 12px; color: #888; margin-top: 6px; }
+        .sidebar-header { padding: 10px 16px 8px; border-bottom: 1px solid #eee; }
+        .sidebar-header h1 { font-size: 16px; margin: 0 0 6px; color: #2f6b3a; }
+        .filters { display: flex; flex-direction: column; gap: 6px; }
+
+        .filters input {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+        .filters select {
+            width: 100%;
+            padding: 6px 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 12.5px;
+            line-height: 1.25;
+            text-overflow: ellipsis;
+            white-space: normal;
+            overflow: hidden;
+            height: auto;
+        }
+
+        .counter { font-size: 12px; color: #888; margin-top: 4px; }
 
         .search-wrap { position: relative; }
         .search-wrap input { padding-right: 32px; }
@@ -112,23 +132,22 @@
             .card-photo { max-height: 220px; }
         }
 
-        /* Скрываем крестик закрытия каталога на ПК */
         @media (min-width: 801px) {
             #closeCatalog { display: none !important; }
         }
 
         .back-link {
-    display: inline-block;
-    font-size: 12px;
-    color: #2f6b3a;
-    text-decoration: none;
-    font-weight: 500;
-    margin-bottom: 0; /* было 2px */
-    transition: color 0.2s ease;
-}
-.back-link:hover {
-    color: #1f4d2e;
-    text-decoration: underline;
+            display: inline-block;
+            font-size: 12px;
+            color: #2f6b3a;
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 0;
+            transition: color 0.2s ease;
+        }
+        .back-link:hover {
+            color: #1f4d2e;
+            text-decoration: underline;
         }
     </style>
 </head>
@@ -136,12 +155,12 @@
 <div class="app">
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
-    <a href="https://depkult-timofeev-sv.github.io/maps-hub/" class="back-link">← Все территории</a>
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px; margin-bottom:6px;">
-        <h1 style="margin:0;">Имущество ПП «Серебряный Бор»</h1>
-        <button id="closeCatalog" style="background:none; border:none; font-size:26px; cursor:pointer; color:#888; line-height:1;">×</button>
-    </div>
-    <div class="filters">
+            <a href="https://depkult-timofeev-sv.github.io/maps-hub/" class="back-link">← Все территории</a>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px; margin-bottom:6px;">
+                <h1 style="margin:0;">Имущество ПП «Серебряный Бор»</h1>
+                <button id="closeCatalog" style="background:none; border:none; font-size:26px; cursor:pointer; color:#888; line-height:1;">×</button>
+            </div>
+            <div class="filters">
                 <div class="search-wrap">
                     <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
                     <button type="button" class="search-clear" id="searchClear" title="Очистить поиск">×</button>
@@ -256,7 +275,7 @@ function addLayerToMap(json, layerName, typeName) {
                 inv: p['Инвентарный номер'] || '',
                 name: p['Основное средство'] || '',
                 type: p['Тип'] || typeName || '',
-                status: p['Статус'] || '',
+                status: p['Статус'] || 'Функционирует',
                 account: String(p['Счёт'] || '').trim(),
                 mol: String(p['МОЛ'] || '').trim(),
                 photo: p['Фото'] || '',
@@ -314,6 +333,12 @@ function fillSelect(select, values, placeholder) {
     });
     if (current && values.indexOf(current) !== -1) {
         select.value = current;
+    }
+    if (select.value) {
+        var opt = select.options[select.selectedIndex];
+        if (opt) select.title = opt.textContent;
+    } else {
+        select.title = '';
     }
 }
 
