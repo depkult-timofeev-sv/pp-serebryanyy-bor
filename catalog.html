@@ -213,7 +213,7 @@
 <script src="data/_9.js"></script>
 
 <script>
-var map = L.map('map', { zoomControl: true }).fitBounds([[55.771789559512875,37.40423625425015],[55.78866974518819,37.46235994016465]]);
+var map = L.map('map', { zoomControl: true, preferCanvas: true }).fitBounds([[55.771789559512875,37.40423625425015],[55.78866974518819,37.46235994016465]]);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 28,
     maxNativeZoom: 19,
@@ -382,12 +382,14 @@ function applyFilters() {
 
 function syncMapWithFilter() {
     allObjects.forEach(function(o) {
-        if (o.layer.setStyle) o.layer.setStyle({ opacity: 0, fillOpacity: 0 });
-        if (o.layer._path) o.layer._path.style.pointerEvents = 'none';
+        if (map.hasLayer(o.layer)) {
+            map.removeLayer(o.layer);
+        }
     });
     filtered.forEach(function(o) {
-        if (o.layer.setStyle) o.layer.setStyle({ opacity: 1, fillOpacity: 1 });
-        if (o.layer._path) o.layer._path.style.pointerEvents = 'auto';
+        if (!map.hasLayer(o.layer)) {
+            o.layer.addTo(map);
+        }
     });
     if (filtered.length > 0) {
         var bounds = L.latLngBounds(filtered.map(function(o) { return o.latlng; }));
