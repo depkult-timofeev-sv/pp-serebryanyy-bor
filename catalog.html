@@ -67,13 +67,16 @@
         .search-wrap input:not(:placeholder-shown) + .search-clear { display: block; }
         .search-clear:hover { color: #333; }
 
-        .table-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        thead th { position: sticky; top: 0; background: #f6f8f6; text-align: left; padding: 8px 10px; font-weight: 600; color: #333; border-bottom: 1px solid #ddd; cursor: pointer; user-select: none; }
-        tbody td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+        .table-wrap { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
+        thead th { position: sticky; top: 0; background: #f6f8f6; text-align: left; padding: 7px 8px; font-weight: 600; color: #333; border-bottom: 1px solid #ddd; cursor: pointer; user-select: none; }
+        tbody td { padding: 7px 8px; border-bottom: 1px solid #f0f0f0; vertical-align: top; word-break: break-word; overflow-wrap: anywhere; }
         tbody tr { cursor: pointer; }
         tbody tr:hover { background: #f4f8f4; }
         tbody tr.active { background: #e6f0e6; }
+
+        thead th:nth-child(1), tbody td:nth-child(1) { width: 28%; }
+        thead th:nth-child(2), tbody td:nth-child(2) { width: 72%; }
 
         .pagination { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid #eee; align-items: center; justify-content: center; }
         .pagination button { border: 1px solid #ccc; background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
@@ -125,9 +128,6 @@
 
             .mobile-toggle { display: block; }
 
-            table th:nth-child(3), table td:nth-child(3),
-            table th:nth-child(4), table td:nth-child(4) { display: none; }
-
             .leaflet-popup-content { width: 240px !important; }
             .card-photo { max-height: 220px; }
         }
@@ -178,8 +178,6 @@
                     <tr>
                         <th data-sort="inv">Инв. №</th>
                         <th data-sort="name">Название</th>
-                        <th data-sort="type">Тип</th>
-                        <th data-sort="status">Статус</th>
                     </tr>
                 </thead>
                 <tbody id="tbody"></tbody>
@@ -407,7 +405,7 @@ function renderTable() {
     tbody.innerHTML = '';
     pageItems.forEach(function(o) {
         var tr = document.createElement('tr');
-        tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td><td>' + o.type + '</td><td>' + o.status + '</td>';
+        tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td>';
         tr.addEventListener('click', function() {
             document.querySelectorAll('tbody tr').forEach(function(r) { r.classList.remove('active'); });
             tr.classList.add('active');
@@ -530,6 +528,31 @@ window.openLightbox = function(src) {
 
 allObjects.forEach(function(o) {
     o.layer.bindPopup(buildPopup(o), { maxHeight: 400, minWidth: 240 });
+});
+
+var sortField = null;
+var sortAsc = true;
+
+document.querySelectorAll('thead th').forEach(function(th) {
+    th.addEventListener('click', function() {
+        var field = th.getAttribute('data-sort');
+        if (!field) return;
+        if (sortField === field) {
+            sortAsc = !sortAsc;
+        } else {
+            sortField = field;
+            sortAsc = true;
+        }
+        filtered.sort(function(a, b) {
+            var va = (a[field] || '').toString().toLowerCase();
+            var vb = (b[field] || '').toString().toLowerCase();
+            if (va < vb) return sortAsc ? -1 : 1;
+            if (va > vb) return sortAsc ? 1 : -1;
+            return 0;
+        });
+        currentPage = 1;
+        renderTable();
+    });
 });
 
 updateCascade();
