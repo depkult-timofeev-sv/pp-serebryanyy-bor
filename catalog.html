@@ -14,7 +14,7 @@
         .app { display: flex; height: 100%; }
 
         .sidebar {
-            width: 42%; min-width: 320px; max-width: 520px;
+            width: 52%; min-width: 360px; max-width: 680px;
             display: flex; flex-direction: column;
             border-right: 1px solid #e0e0e0; background: #fff;
             transition: transform 0.25s ease;
@@ -22,61 +22,19 @@
         .map-pane { flex: 1; position: relative; }
         #map { position: absolute; inset: 0; }
 
-        .sidebar-header { padding: 14px 16px 10px; border-bottom: 1px solid #eee; }
-        .sidebar-header h1 { font-size: 16px; margin: 0 0 6px; color: #2f6b3a; }
-        .filters { display: flex; flex-direction: column; gap: 6px; }
+        .sidebar-header { padding: 6px 12px 6px; border-bottom: 1px solid #eee; }
+        .sidebar-header h1 { font-size: 16px; margin: 0 0 4px; color: #2f6b3a; }
+        .filters { display: flex; flex-direction: column; gap: 4px; }
+        .filters input, .filters select { width: 100%; padding: 5px 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 12.5px; text-overflow: ellipsis; }
+        .counter { font-size: 11px; color: #888; margin-top: 3px; }
 
-        .filters input {
-            width: 100%;
-            padding: 7px 10px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 13px;
-        }
-        .filters select {
-            width: 100%;
-            padding: 6px 8px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-            font-size: 12.5px;
-            line-height: 1.25;
-            text-overflow: ellipsis;
-            white-space: normal;
-            overflow: hidden;
-            height: auto;
-        }
-
-        .counter { font-size: 12px; color: #888; margin-top: 4px; }
-
-        .search-wrap { position: relative; }
-        .search-wrap input { padding-right: 32px; }
-        .search-clear {
-            position: absolute;
-            right: 8px;
-            top: 50%;
-            transform: translateY(-50%);
-            border: none;
-            background: none;
-            color: #999;
-            font-size: 18px;
-            line-height: 1;
-            cursor: pointer;
-            padding: 0 4px;
-            display: none;
-        }
-        .search-wrap input:not(:placeholder-shown) + .search-clear { display: block; }
-        .search-clear:hover { color: #333; }
-
-        .table-wrap { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed; }
-        thead th { position: sticky; top: 0; background: #f6f8f6; text-align: left; padding: 7px 8px; font-weight: 600; color: #333; border-bottom: 1px solid #ddd; cursor: pointer; user-select: none; }
-        tbody td { padding: 7px 8px; border-bottom: 1px solid #f0f0f0; vertical-align: top; word-break: break-word; overflow-wrap: anywhere; }
+        .table-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        thead th { position: sticky; top: 0; background: #f6f8f6; text-align: left; padding: 8px 10px; font-weight: 600; color: #333; border-bottom: 1px solid #ddd; cursor: pointer; user-select: none; }
+        tbody td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
         tbody tr { cursor: pointer; }
         tbody tr:hover { background: #f4f8f4; }
         tbody tr.active { background: #e6f0e6; }
-
-        thead th:nth-child(1), tbody td:nth-child(1) { width: 28%; }
-        thead th:nth-child(2), tbody td:nth-child(2) { width: 72%; }
 
         .pagination { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid #eee; align-items: center; justify-content: center; }
         .pagination button { border: 1px solid #ccc; background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
@@ -92,8 +50,6 @@
         .card-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; cursor: pointer; opacity: 0.6; border: 2px solid transparent; }
         .card-thumb.active { opacity: 1; border-color: #2f6b3a; }
         .card-no-photo { text-align: center; color: #999; font-size: 13px; padding: 20px 0; }
-        .card-mol { font-size: 12px; color: #333; margin: 4px 0 6px; line-height: 1.35; }
-        .card-mol strong { color: #888; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.3px; display: block; margin-bottom: 2px; }
         .card-mini-footer { text-align: center; }
         .card-mini-inv { display: inline-block; background: #eef5ee; color: #2f6b3a; border-radius: 6px; padding: 2px 8px; font-size: 12px; }
 
@@ -112,6 +68,20 @@
             padding: 12px 22px; font-size: 14px; font-weight: 500;
             box-shadow: 0 4px 16px rgba(0,0,0,0.3);
             cursor: pointer;
+        }
+
+        .back-link {
+            display: inline-block;
+            font-size: 12px;
+            color: #2f6b3a;
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 0;
+            transition: color 0.2s ease;
+        }
+        .back-link:hover {
+            color: #1f4d2e;
+            text-decoration: underline;
         }
 
         @media (max-width: 800px) {
@@ -133,21 +103,8 @@
         }
 
         @media (min-width: 801px) {
+            .mobile-toggle { display: none !important; }
             #closeCatalog { display: none !important; }
-        }
-
-        .back-link {
-            display: inline-block;
-            font-size: 12px;
-            color: #2f6b3a;
-            text-decoration: none;
-            font-weight: 500;
-            margin-bottom: 0;
-            transition: color 0.2s ease;
-        }
-        .back-link:hover {
-            color: #1f4d2e;
-            text-decoration: underline;
         }
     </style>
 </head>
@@ -156,15 +113,12 @@
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <a href="https://depkult-timofeev-sv.github.io/maps-hub/" class="back-link">← Все территории</a>
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:6px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px;">
                 <h1 style="margin:0;">Имущество ПП «Серебряный Бор»</h1>
                 <button id="closeCatalog" style="background:none; border:none; font-size:26px; cursor:pointer; color:#888; line-height:1;">×</button>
             </div>
             <div class="filters">
-                <div class="search-wrap">
-                    <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
-                    <button type="button" class="search-clear" id="searchClear" title="Очистить поиск">×</button>
-                </div>
+                <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
                 <select id="typeFilter"><option value="">Все типы</option></select>
                 <select id="statusFilter"><option value="">Все статусы</option></select>
                 <select id="accountFilter"><option value="">Все счета</option></select>
@@ -172,7 +126,7 @@
             </div>
             <div class="counter" id="counter"></div>
         </div>
-        <div class="table-wrap">
+        <div class="table-wrap" id="tableWrap">
             <table>
                 <thead>
                     <tr>
@@ -213,7 +167,7 @@
 <script src="data/_9.js"></script>
 
 <script>
-var map = L.map('map', { zoomControl: true, preferCanvas: true }).fitBounds([[55.771789559512875,37.40423625425015],[55.78866974518819,37.46235994016465]]);
+var map = L.map('map', { zoomControl: true });
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     maxZoom: 28,
     maxNativeZoom: 19,
@@ -302,7 +256,6 @@ var statusSelect = document.getElementById('statusFilter');
 var accountFilter = document.getElementById('accountFilter');
 var molFilter = document.getElementById('molFilter');
 var searchInput = document.getElementById('searchInput');
-var searchClear = document.getElementById('searchClear');
 var tbody = document.getElementById('tbody');
 var counter = document.getElementById('counter');
 var pageInfo = document.getElementById('pageInfo');
@@ -311,14 +264,7 @@ var nextBtn = document.getElementById('nextBtn');
 var sidebar = document.getElementById('sidebar');
 var mobileToggle = document.getElementById('mobileToggle');
 var closeCatalog = document.getElementById('closeCatalog');
-
-var types = Array.from(new Set(allObjects.map(function(o) { return o.type; }).filter(Boolean))).sort();
-var statuses = Array.from(new Set(allObjects.map(function(o) { return o.status; }).filter(Boolean))).sort();
-types.forEach(function(t) { var opt = document.createElement('option'); opt.value = t; opt.textContent = t; typeSelect.appendChild(opt); });
-statuses.forEach(function(s) { var opt = document.createElement('option'); opt.value = s; opt.textContent = s; statusSelect.appendChild(opt); });
-
-var allMols = Array.from(new Set(allObjects.map(function(o) { return o.mol; }).filter(Boolean))).sort();
-var allAccounts = Array.from(new Set(allObjects.map(function(o) { return o.account; }).filter(Boolean))).sort();
+var tableWrap = document.getElementById('tableWrap');
 
 function fillSelect(select, values, placeholder) {
     var current = select.value;
@@ -340,6 +286,24 @@ function fillSelect(select, values, placeholder) {
     }
 }
 
+function getTypesFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.type; }).filter(Boolean))).sort();
+}
+function getStatusesFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.status; }).filter(Boolean))).sort();
+}
+function getMolsFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.mol; }).filter(Boolean))).sort();
+}
+function getAccountsFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.account; }).filter(Boolean))).sort(function(a, b) { return a - b; });
+}
+
+fillSelect(typeSelect, getTypesFor(allObjects), 'Все типы');
+fillSelect(statusSelect, getStatusesFor(allObjects), 'Все статусы');
+fillSelect(accountFilter, getAccountsFor(allObjects), 'Все счета');
+fillSelect(molFilter, getMolsFor(allObjects), 'Все МОЛ');
+
 function updateCascade() {
     var acc = accountFilter.value;
     var mol = molFilter.value;
@@ -347,14 +311,12 @@ function updateCascade() {
     var molPool = allObjects.filter(function(o) {
         return !acc || o.account === acc;
     });
-    var mols = Array.from(new Set(molPool.map(function(o) { return o.mol; }).filter(Boolean))).sort();
-    fillSelect(molFilter, mols, 'Все МОЛ');
+    fillSelect(molFilter, getMolsFor(molPool), 'Все МОЛ');
 
     var accPool = allObjects.filter(function(o) {
         return !mol || o.mol === mol;
     });
-    var accounts = Array.from(new Set(accPool.map(function(o) { return o.account; }).filter(Boolean))).sort();
-    fillSelect(accountFilter, accounts, 'Все счета');
+    fillSelect(accountFilter, getAccountsFor(accPool), 'Все счета');
 }
 
 var currentPage = 1;
@@ -367,6 +329,33 @@ function applyFilters() {
     var status = statusSelect.value;
     var mol = molFilter.value;
     var account = accountFilter.value;
+
+    var poolForTypes = allObjects.filter(function(o) {
+        if (mol && o.mol !== mol) return false;
+        if (account && o.account !== account) return false;
+        return true;
+    });
+    fillSelect(typeSelect, getTypesFor(poolForTypes), 'Все типы');
+    if (type && getTypesFor(poolForTypes).indexOf(type) === -1) {
+        type = '';
+        typeSelect.value = '';
+    } else {
+        typeSelect.value = type;
+    }
+
+    var poolForStatuses = allObjects.filter(function(o) {
+        if (mol && o.mol !== mol) return false;
+        if (account && o.account !== account) return false;
+        return true;
+    });
+    fillSelect(statusSelect, getStatusesFor(poolForStatuses), 'Все статусы');
+    if (status && getStatusesFor(poolForStatuses).indexOf(status) === -1) {
+        status = '';
+        statusSelect.value = '';
+    } else {
+        statusSelect.value = status;
+    }
+
     filtered = allObjects.filter(function(o) {
         if (type && o.type !== type) return false;
         if (status && o.status !== status) return false;
@@ -375,6 +364,7 @@ function applyFilters() {
         if (q && !o.search.toLowerCase().includes(q) && !o.name.toLowerCase().includes(q) && !o.inv.toLowerCase().includes(q)) return false;
         return true;
     });
+
     currentPage = 1;
     renderTable();
     syncMapWithFilter();
@@ -382,14 +372,12 @@ function applyFilters() {
 
 function syncMapWithFilter() {
     allObjects.forEach(function(o) {
-        if (map.hasLayer(o.layer)) {
-            map.removeLayer(o.layer);
-        }
+        if (o.layer.setStyle) o.layer.setStyle({ opacity: 0, fillOpacity: 0 });
+        if (o.layer._path) o.layer._path.style.pointerEvents = 'none';
     });
     filtered.forEach(function(o) {
-        if (!map.hasLayer(o.layer)) {
-            o.layer.addTo(map);
-        }
+        if (o.layer.setStyle) o.layer.setStyle({ opacity: 1, fillOpacity: 1 });
+        if (o.layer._path) o.layer._path.style.pointerEvents = 'auto';
     });
     if (filtered.length > 0) {
         var bounds = L.latLngBounds(filtered.map(function(o) { return o.latlng; }));
@@ -407,13 +395,14 @@ function renderTable() {
     tbody.innerHTML = '';
     pageItems.forEach(function(o) {
         var tr = document.createElement('tr');
+        tr.dataset.inv = o.inv;
+        tr.dataset.id = o.id;
         tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td>';
         tr.addEventListener('click', function() {
             document.querySelectorAll('tbody tr').forEach(function(r) { r.classList.remove('active'); });
             tr.classList.add('active');
 
             sidebar.classList.remove('open');
-            showMobileToggle();
 
             map.flyTo(o.latlng, 18, { duration: 0.6 });
             setTimeout(function() {
@@ -434,28 +423,34 @@ function renderTable() {
     nextBtn.disabled = currentPage >= totalPages;
 }
 
-function showMobileToggle() {
-    if (window.innerWidth <= 800) {
-        mobileToggle.style.display = 'block';
-    } else {
-        mobileToggle.style.display = '';
+function highlightRowById(id) {
+    var idx = filtered.findIndex(function(o) { return o.id === id; });
+    if (idx === -1) return;
+
+    var targetPage = Math.floor(idx / pageSize) + 1;
+    if (currentPage !== targetPage) {
+        currentPage = targetPage;
+        renderTable();
     }
+
+    setTimeout(function() {
+        var rows = tbody.querySelectorAll('tr');
+        rows.forEach(function(tr) {
+            tr.classList.remove('active');
+            if (tr.dataset.id === id) {
+                tr.classList.add('active');
+                if (tableWrap) {
+                    tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        });
+    }, 50);
 }
 
 prevBtn.addEventListener('click', function() { if (currentPage > 1) { currentPage--; renderTable(); } });
 nextBtn.addEventListener('click', function() { var tp = Math.ceil(filtered.length / pageSize); if (currentPage < tp) { currentPage++; renderTable(); } });
 
-searchInput.addEventListener('input', function() {
-    searchClear.style.display = searchInput.value ? 'block' : 'none';
-    applyFilters();
-});
-
-searchClear.addEventListener('click', function() {
-    searchInput.value = '';
-    searchClear.style.display = 'none';
-    applyFilters();
-});
-
+searchInput.addEventListener('input', applyFilters);
 typeSelect.addEventListener('change', applyFilters);
 statusSelect.addEventListener('change', applyFilters);
 
@@ -475,16 +470,6 @@ mobileToggle.addEventListener('click', function() {
 
 closeCatalog.addEventListener('click', function() {
     sidebar.classList.remove('open');
-    showMobileToggle();
-});
-
-window.addEventListener('resize', function() {
-    if (window.innerWidth > 800) {
-        sidebar.classList.remove('open');
-        mobileToggle.style.display = 'none';
-    } else if (!sidebar.classList.contains('open')) {
-        mobileToggle.style.display = 'block';
-    }
 });
 
 function buildPopup(o) {
@@ -530,6 +515,9 @@ window.openLightbox = function(src) {
 
 allObjects.forEach(function(o) {
     o.layer.bindPopup(buildPopup(o), { maxHeight: 400, minWidth: 240 });
+    o.layer.on('click', function() {
+        highlightRowById(o.id);
+    });
 });
 
 var sortField = null;
@@ -557,8 +545,12 @@ document.querySelectorAll('thead th').forEach(function(th) {
     });
 });
 
-updateCascade();
-applyFilters();
+setTimeout(function() {
+    map.invalidateSize();
+    map.fitBounds([[55.771789559512875,37.40423625425015],[55.78866974518819,37.46235994016465]]);
+    updateCascade();
+    applyFilters();
+}, 100);
 </script>
 </body>
 </html>
