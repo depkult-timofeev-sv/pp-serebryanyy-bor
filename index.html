@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="initial-scale=1,maximum-scale=1,width=device-width">
+    <title>Каталог имущества — ПП «Серебряный Бор»</title>
+    <link rel="stylesheet" href="css/leaflet.css">
+    <link rel="stylesheet" href="css/fontawesome-all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.css" />
+    <style>
+        * { box-sizing: border-box; }
+        html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; overflow: hidden; }
+
+        .app { display: flex; height: 100%; }
+
+        .sidebar {
+            width: 52%; min-width: 360px; max-width: 680px;
+            display: flex; flex-direction: column;
+            border-right: 1px solid #e0e0e0; background: #fff;
+            transition: transform 0.25s ease;
+        }
+        .map-pane { flex: 1; position: relative; }
+        #map { position: absolute; inset: 0; }
+
+        .sidebar-header { padding: 6px 12px 6px; border-bottom: 1px solid #eee; }
+        .sidebar-header h1 { font-size: 16px; margin: 0 0 8px; color: #2f6b3a; }
+        .filters { display: flex; flex-direction: column; gap: 4px; }
+        .filters input, .filters select { width: 100%; padding: 5px 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 12.5px; text-overflow: ellipsis; }
+        .search-wrap { position: relative; }
+.search-wrap input { padding-right: 32px; }
+.search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: none;
+    color: #999;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+    display: none;
+}
+.search-wrap input:not(:placeholder-shown) + .search-clear { display: block; }
+.search-clear:hover { color: #333; }
+        .counter { font-size: 11px; color: #888; margin-top: 3px; }
+
+        .table-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        thead th { position: sticky; top: 0; background: #f6f8f6; text-align: left; padding: 8px 10px; font-weight: 600; color: #333; border-bottom: 1px solid #ddd; cursor: pointer; user-select: none; }
+        tbody td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+        tbody tr { cursor: pointer; }
+        tbody tr:hover { background: #f4f8f4; }
+        tbody tr.active { background: #e6f0e6; }
+
+        .pagination { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid #eee; align-items: center; justify-content: center; }
+        .pagination button { border: 1px solid #ccc; background: #fff; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-size: 13px; }
+        .pagination button:disabled { opacity: 0.4; cursor: default; }
+        .pagination span { font-size: 13px; color: #666; }
+
+        .leaflet-popup-content-wrapper { border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.18); padding: 0; overflow: hidden; }
+        .leaflet-popup-content { margin: 0; width: 260px !important; }
+        .card-mini { padding: 8px; }
+        .card-photo { width: 100%; max-height: 300px; object-fit: cover; border-radius: 8px; margin-bottom: 6px; display: block; cursor: zoom-in; }
+        .card-photo:hover { opacity: 0.95; }
+        .card-thumbs { display: flex; gap: 6px; margin-bottom: 6px; }
+        .card-thumb { width: 60px; height: 60px; object-fit: cover; border-radius: 6px; cursor: pointer; opacity: 0.6; border: 2px solid transparent; }
+        .card-thumb.active { opacity: 1; border-color: #2f6b3a; }
+        .card-no-photo { text-align: center; color: #999; font-size: 13px; padding: 20px 0; }
+        .card-mini-footer { text-align: center; }
+        .card-mini-inv { display: inline-block; background: #eef5ee; color: #2f6b3a; border-radius: 6px; padding: 2px 8px; font-size: 12px; }
+
+        .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,0.85); z-index: 9999; display: none; align-items: center; justify-content: center; cursor: zoom-out; }
+        .lightbox.active { display: flex; }
+        .lightbox img { max-width: 92vw; max-height: 92vh; border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+        .lightbox-close { position: absolute; top: 16px; right: 20px; color: #fff; font-size: 28px; cursor: pointer; line-height: 1; }
+
+        .leaflet-attribution-flag { display: none !important; }
+
+        .mobile-toggle {
+            display: none;
+            position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
+            z-index: 1200;
+            background: #2f6b3a; color: #fff; border: none; border-radius: 24px;
+            padding: 12px 22px; font-size: 14px; font-weight: 500;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+
+        .back-link {
+            display: inline-block;
+            font-size: 12px;
+            color: #2f6b3a;
+            text-decoration: none;
+            font-weight: 500;
+            margin-bottom: 0;
+            transition: color 0.2s ease;
+        }
+        .back-link:hover {
+            color: #1f4d2e;
+            text-decoration: underline;
+        }
+
+        @media (max-width: 800px) {
+            .app { flex-direction: column; }
+
+            .sidebar {
+                position: fixed; inset: 0; width: 100%; max-width: none; height: 100%;
+                z-index: 1100; transform: translateY(100%);
+                border-right: none;
+            }
+            .sidebar.open { transform: translateY(0); }
+
+            .map-pane { width: 100%; height: 100%; }
+
+            .mobile-toggle { display: block; }
+
+            .leaflet-popup-content { width: 240px !important; }
+            .card-photo { max-height: 220px; }
+        }
+
+        @media (min-width: 801px) {
+            .mobile-toggle { display: none !important; }
+            #closeCatalog { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <a href="https://depkult-timofeev-sv.github.io/maps-hub/" class="back-link">← Все территории</a>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:2px; margin-bottom:6px;">
+                <h1 style="margin:0;">Имущество ПП «Серебряный Бор»</h1>
+                <button id="closeCatalog" style="background:none; border:none; font-size:26px; cursor:pointer; color:#888; line-height:1;">×</button>
+            </div>
+            <div class="filters">
+                <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
+    <button type="button" class="search-clear" id="searchClear" title="Очистить поиск">×</button>
+</div>
+                <select id="typeFilter"><option value="">Все типы</option></select>
+                <select id="statusFilter"><option value="">Все статусы</option></select>
+                <select id="accountFilter"><option value="">Все счета</option></select>
+                <select id="molFilter"><option value="">Все МОЛ</option></select>
+            </div>
+            <div class="counter" id="counter"></div>
+        </div>
+        <div class="table-wrap" id="tableWrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th data-sort="inv">Инв. №</th>
+                        <th data-sort="name">Название</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody"></tbody>
+            </table>
+        </div>
+        <div class="pagination">
+            <button id="prevBtn">←</button>
+            <span id="pageInfo"></span>
+            <button id="nextBtn">→</button>
+        </div>
+    </div>
+    <div class="map-pane">
+        <div id="map"></div>
+        <button class="mobile-toggle" id="mobileToggle">Список имущества</button>
+    </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('active')">
+    <span class="lightbox-close">×</span>
+    <img id="lightboxImg" src="" alt="">
+</div>
+
+<script src="js/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.locatecontrol/dist/L.Control.Locate.min.js"></script>
+<script src="data/_1.js"></script>
+<script src="data/_2.js"></script>
+<script src="data/_3.js"></script>
+<script src="data/_4.js"></script>
+<script src="data/_5.js"></script>
+<script src="data/_6.js"></script>
+<script src="data/_7.js"></script>
+<script src="data/_8.js"></script>
+<script src="data/_9.js"></script>
+
+<script>
+var map = L.map('map', { zoomControl: true });
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 28,
+    maxNativeZoom: 19,
+    minZoom: 1
+}).addTo(map);
+
+L.control.locate({
+    position: 'topleft',
+    drawCircle: true,
+    follow: true,
+    setView: 'untilPan',
+    keepCurrentZoomLevel: true,
+    locateOptions: { enableHighAccuracy: true },
+    strings: {
+        title: "Найти мое местоположение",
+        popup: "Вы находитесь в пределах {distance} {unit} от этой точки",
+        outsideMapBoundsMsg: "Вы находитесь за пределами карты"
+    },
+    icon: 'fa fa-location-arrow',
+    iconLoading: 'fa fa-spinner fa-spin'
+}).addTo(map);
+
+var allObjects = [];
+var layerById = {};
+
+var typeColors = {
+    'Оборудование и инвентарь': '#6d8f3a',
+    'Мебель и интерьер': '#3a6d8f',
+    'МАФ': '#8f6d3a',
+    'Иное': '#8f3a6d',
+    'Инженерная инфраструктура': '#d2691e',
+    'Зеленые насаждения': '#2f6b3a',
+    'Здания и сооружения': '#5a5a5a',
+    'ДТС': '#c43c39',
+    'Транспорт и спецтехника': '#3a3a8f',
+    'default': '#c43c39'
+};
+
+function addLayerToMap(json, layerName, typeName) {
+    var color = typeColors[typeName] || typeColors['default'];
+    L.geoJson(json, {
+        pointToLayer: function (feature, latlng) {
+            return L.circleMarker(latlng, {
+                radius: 5,
+                color: '#fff',
+                weight: 1,
+                fillColor: color,
+                fillOpacity: 1
+            });
+        },
+        onEachFeature: function (feature, layer) {
+            var p = feature.properties;
+            var id = p['Инвентарный номер'] || (layerName + '_' + feature.id);
+            layerById[id] = layer;
+            allObjects.push({
+                id: id,
+                inv: p['Инвентарный номер'] || '',
+                name: p['Основное средство'] || '',
+                type: p['Тип'] || typeName || '',
+                status: p['Статус'] || 'Функционирует',
+                account: String(p['Счёт'] || '').trim(),
+                mol: String(p['МОЛ'] || '').trim(),
+                photo: p['Фото'] || '',
+                photo2: p['Фото 2'] || '',
+                search: p['Search_Field'] || '',
+                latlng: layer.getLatLng(),
+                layer: layer,
+                layerName: layerName
+            });
+        }
+    }).addTo(map);
+}
+
+addLayerToMap(json__1, 'layer__1', 'Транспорт и спецтехника');
+addLayerToMap(json__2, 'layer__2', 'ДТС');
+addLayerToMap(json__3, 'layer__3', 'Здания и сооружения');
+addLayerToMap(json__4, 'layer__4', 'Зеленые насаждения');
+addLayerToMap(json__5, 'layer__5', 'Инженерная инфраструктура');
+addLayerToMap(json__6, 'layer__6', 'Иное');
+addLayerToMap(json__7, 'layer__7', 'МАФ');
+addLayerToMap(json__8, 'layer__8', 'Мебель и интерьер');
+addLayerToMap(json__9, 'layer__9', 'Оборудование и инвентарь');
+
+var typeSelect = document.getElementById('typeFilter');
+var statusSelect = document.getElementById('statusFilter');
+var accountFilter = document.getElementById('accountFilter');
+var molFilter = document.getElementById('molFilter');
+var searchInput = document.getElementById('searchInput');
+    var searchClear = document.getElementById('searchClear');
+var tbody = document.getElementById('tbody');
+var counter = document.getElementById('counter');
+var pageInfo = document.getElementById('pageInfo');
+var prevBtn = document.getElementById('prevBtn');
+var nextBtn = document.getElementById('nextBtn');
+var sidebar = document.getElementById('sidebar');
+var mobileToggle = document.getElementById('mobileToggle');
+var closeCatalog = document.getElementById('closeCatalog');
+var tableWrap = document.getElementById('tableWrap');
+
+function fillSelect(select, values, placeholder) {
+    var current = select.value;
+    select.innerHTML = '<option value="">' + placeholder + '</option>';
+    values.forEach(function(v) {
+        var opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        select.appendChild(opt);
+    });
+    if (current && values.indexOf(current) !== -1) {
+        select.value = current;
+    }
+    if (select.value) {
+        var opt = select.options[select.selectedIndex];
+        if (opt) select.title = opt.textContent;
+    } else {
+        select.title = '';
+    }
+}
+
+function getTypesFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.type; }).filter(Boolean))).sort();
+}
+function getStatusesFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.status; }).filter(Boolean))).sort();
+}
+function getMolsFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.mol; }).filter(Boolean))).sort();
+}
+function getAccountsFor(pool) {
+    return Array.from(new Set(pool.map(function(o) { return o.account; }).filter(Boolean))).sort(function(a, b) { return a - b; });
+}
+
+fillSelect(typeSelect, getTypesFor(allObjects), 'Все типы');
+fillSelect(statusSelect, getStatusesFor(allObjects), 'Все статусы');
+fillSelect(accountFilter, getAccountsFor(allObjects), 'Все счета');
+fillSelect(molFilter, getMolsFor(allObjects), 'Все МОЛ');
+
+function updateCascade() {
+    var acc = accountFilter.value;
+    var mol = molFilter.value;
+
+    var molPool = allObjects.filter(function(o) {
+        return !acc || o.account === acc;
+    });
+    fillSelect(molFilter, getMolsFor(molPool), 'Все МОЛ');
+
+    var accPool = allObjects.filter(function(o) {
+        return !mol || o.mol === mol;
+    });
+    fillSelect(accountFilter, getAccountsFor(accPool), 'Все счета');
+}
+
+var currentPage = 1;
+var pageSize = 50;
+var filtered = allObjects.slice();
+
+function applyFilters() {
+    var q = searchInput.value.toLowerCase().trim();
+    var type = typeSelect.value;
+    var status = statusSelect.value;
+    var mol = molFilter.value;
+    var account = accountFilter.value;
+
+    var poolForTypes = allObjects.filter(function(o) {
+        if (mol && o.mol !== mol) return false;
+        if (account && o.account !== account) return false;
+        return true;
+    });
+    fillSelect(typeSelect, getTypesFor(poolForTypes), 'Все типы');
+    if (type && getTypesFor(poolForTypes).indexOf(type) === -1) {
+        type = '';
+        typeSelect.value = '';
+    } else {
+        typeSelect.value = type;
+    }
+
+    var poolForStatuses = allObjects.filter(function(o) {
+        if (mol && o.mol !== mol) return false;
+        if (account && o.account !== account) return false;
+        return true;
+    });
+    fillSelect(statusSelect, getStatusesFor(poolForStatuses), 'Все статусы');
+    if (status && getStatusesFor(poolForStatuses).indexOf(status) === -1) {
+        status = '';
+        statusSelect.value = '';
+    } else {
+        statusSelect.value = status;
+    }
+
+    filtered = allObjects.filter(function(o) {
+        if (type && o.type !== type) return false;
+        if (status && o.status !== status) return false;
+        if (mol && o.mol !== mol) return false;
+        if (account && o.account !== account) return false;
+        if (q && !o.search.toLowerCase().includes(q) && !o.name.toLowerCase().includes(q) && !o.inv.toLowerCase().includes(q)) return false;
+        return true;
+    });
+
+    currentPage = 1;
+    renderTable();
+    syncMapWithFilter();
+}
+
+function syncMapWithFilter() {
+    allObjects.forEach(function(o) {
+        if (o.layer.setStyle) o.layer.setStyle({ opacity: 0, fillOpacity: 0 });
+        if (o.layer._path) o.layer._path.style.pointerEvents = 'none';
+    });
+    filtered.forEach(function(o) {
+        if (o.layer.setStyle) o.layer.setStyle({ opacity: 1, fillOpacity: 1 });
+        if (o.layer._path) o.layer._path.style.pointerEvents = 'auto';
+    });
+    if (filtered.length > 0) {
+        var bounds = L.latLngBounds(filtered.map(function(o) { return o.latlng; }));
+        map.fitBounds(bounds.pad(0.1));
+    }
+}
+
+function renderTable() {
+    var total = filtered.length;
+    var totalPages = Math.max(1, Math.ceil(total / pageSize));
+    if (currentPage > totalPages) currentPage = totalPages;
+    var start = (currentPage - 1) * pageSize;
+    var pageItems = filtered.slice(start, start + pageSize);
+
+    tbody.innerHTML = '';
+    pageItems.forEach(function(o) {
+        var tr = document.createElement('tr');
+        tr.dataset.inv = o.inv;
+        tr.dataset.id = o.id;
+        tr.innerHTML = '<td>' + o.inv + '</td><td>' + o.name + '</td>';
+        tr.addEventListener('click', function() {
+            document.querySelectorAll('tbody tr').forEach(function(r) { r.classList.remove('active'); });
+            tr.classList.add('active');
+
+            sidebar.classList.remove('open');
+
+            map.flyTo(o.latlng, 18, { duration: 0.6 });
+            setTimeout(function() {
+                o.layer.openPopup();
+                var popup = o.layer.getPopup();
+                if (popup) {
+                    var bounds = popup.getBounds();
+                    if (bounds) map.panInsideBounds(bounds, { paddingTopLeft: [20, 20], paddingBottomRight: [20, 20] });
+                }
+            }, 650);
+        });
+        tbody.appendChild(tr);
+    });
+
+    counter.textContent = 'Показано ' + pageItems.length + ' из ' + total;
+    pageInfo.textContent = 'Стр. ' + currentPage + ' из ' + totalPages;
+    prevBtn.disabled = currentPage <= 1;
+    nextBtn.disabled = currentPage >= totalPages;
+}
+
+function highlightRowById(id) {
+    var idx = filtered.findIndex(function(o) { return o.id === id; });
+    if (idx === -1) return;
+
+    var targetPage = Math.floor(idx / pageSize) + 1;
+    if (currentPage !== targetPage) {
+        currentPage = targetPage;
+        renderTable();
+    }
+
+    setTimeout(function() {
+        var rows = tbody.querySelectorAll('tr');
+        rows.forEach(function(tr) {
+            tr.classList.remove('active');
+            if (tr.dataset.id === id) {
+                tr.classList.add('active');
+                if (tableWrap) {
+                    tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+        });
+    }, 50);
+}
+
+prevBtn.addEventListener('click', function() { if (currentPage > 1) { currentPage--; renderTable(); } });
+nextBtn.addEventListener('click', function() { var tp = Math.ceil(filtered.length / pageSize); if (currentPage < tp) { currentPage++; renderTable(); } });
+
+searchInput.addEventListener('input', applyFilters);
+    searchClear.addEventListener('click', function() {
+    searchInput.value = '';
+    searchClear.style.display = 'none';
+    applyFilters();
+});
+typeSelect.addEventListener('change', applyFilters);
+statusSelect.addEventListener('change', applyFilters);
+
+accountFilter.addEventListener('change', function() {
+    updateCascade();
+    applyFilters();
+});
+molFilter.addEventListener('change', function() {
+    updateCascade();
+    applyFilters();
+});
+
+mobileToggle.addEventListener('click', function() {
+    sidebar.classList.add('open');
+    mobileToggle.style.display = 'none';
+});
+
+closeCatalog.addEventListener('click', function() {
+    sidebar.classList.remove('open');
+});
+
+function buildPopup(o) {
+    var photos = [];
+    if (o.photo) photos.push('images/' + String(o.photo).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;'));
+    if (o.photo2) photos.push('images/' + String(o.photo2).replace(/[\\/:]/g, '_').trim().replace(/'/g, '\'').replace(/"/g, '&quot;'));
+
+    if (photos.length === 0) {
+        return '<div class="card-mini"><div class="card-no-photo">Нет фото</div>' +
+               (o.inv ? '<div class="card-mini-footer"><span class="card-mini-inv">Инв. № ' + o.inv + '</span></div>' : '') +
+               '</div>';
+    }
+
+    var main = '<img class="card-photo" id="cardMainPhoto" src="' + photos[0] + '" onclick="openLightbox(this.src)">';
+    var thumbs = '';
+    if (photos.length > 1) {
+        thumbs = '<div class="card-thumbs">';
+        photos.forEach(function(src, i) {
+            thumbs += '<img class="card-thumb' + (i === 0 ? ' active' : '') + '" src="' + src + '" onclick="switchPhoto(this, \'' + src + '\')">';
+        });
+        thumbs += '</div>';
+    }
+
+    return '<div class="card-mini">' + main + thumbs +
+           (o.inv ? '<div class="card-mini-footer"><span class="card-mini-inv">Инв. № ' + o.inv + '</span></div>' : '') +
+           '</div>';
+}
+
+window.switchPhoto = function(el, src) {
+    var main = document.getElementById('cardMainPhoto');
+    if (main) main.src = src;
+    var thumbs = el.parentNode.querySelectorAll('.card-thumb');
+    thumbs.forEach(function(t) { t.classList.remove('active'); });
+    el.classList.add('active');
+};
+
+window.openLightbox = function(src) {
+    var lb = document.getElementById('lightbox');
+    var img = document.getElementById('lightboxImg');
+    img.src = src;
+    lb.classList.add('active');
+};
+
+allObjects.forEach(function(o) {
+    o.layer.bindPopup(buildPopup(o), { maxHeight: 400, minWidth: 240 });
+    o.layer.on('click', function() {
+        highlightRowById(o.id);
+    });
+});
+
+var sortField = null;
+var sortAsc = true;
+
+document.querySelectorAll('thead th').forEach(function(th) {
+    th.addEventListener('click', function() {
+        var field = th.getAttribute('data-sort');
+        if (!field) return;
+        if (sortField === field) {
+            sortAsc = !sortAsc;
+        } else {
+            sortField = field;
+            sortAsc = true;
+        }
+        filtered.sort(function(a, b) {
+            var va = (a[field] || '').toString().toLowerCase();
+            var vb = (b[field] || '').toString().toLowerCase();
+            if (va < vb) return sortAsc ? -1 : 1;
+            if (va > vb) return sortAsc ? 1 : -1;
+            return 0;
+        });
+        currentPage = 1;
+        renderTable();
+    });
+});
+
+setTimeout(function() {
+    map.invalidateSize();
+    map.fitBounds([[55.771789559512875,37.40423625425015],[55.78866974518819,37.46235994016465]]);
+    updateCascade();
+    applyFilters();
+}, 100);
+</script>
+</body>
+</html>
