@@ -26,6 +26,24 @@
         .sidebar-header h1 { font-size: 16px; margin: 0 0 8px; color: #2f6b3a; }
         .filters { display: flex; flex-direction: column; gap: 4px; }
         .filters input, .filters select { width: 100%; padding: 5px 8px; border: 1px solid #ccc; border-radius: 6px; font-size: 12.5px; text-overflow: ellipsis; }
+        .search-wrap { position: relative; }
+.search-wrap input { padding-right: 32px; }
+.search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: none;
+    color: #999;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+    display: none;
+}
+.search-wrap input:not(:placeholder-shown) + .search-clear { display: block; }
+.search-clear:hover { color: #333; }
         .counter { font-size: 11px; color: #888; margin-top: 3px; }
 
         .table-wrap { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
@@ -118,7 +136,10 @@
                 <button id="closeCatalog" style="background:none; border:none; font-size:26px; cursor:pointer; color:#888; line-height:1;">×</button>
             </div>
             <div class="filters">
-                <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
+                <div class="search-wrap">
+    <input id="searchInput" type="text" placeholder="Поиск по названию или инв. номеру...">
+    <button type="button" class="search-clear" id="searchClear" title="Очистить поиск">×</button>
+</div>
                 <select id="typeFilter"><option value="">Все типы</option></select>
                 <select id="statusFilter"><option value="">Все статусы</option></select>
                 <select id="accountFilter"><option value="">Все счета</option></select>
@@ -256,6 +277,7 @@ var statusSelect = document.getElementById('statusFilter');
 var accountFilter = document.getElementById('accountFilter');
 var molFilter = document.getElementById('molFilter');
 var searchInput = document.getElementById('searchInput');
+    var searchClear = document.getElementById('searchClear');
 var tbody = document.getElementById('tbody');
 var counter = document.getElementById('counter');
 var pageInfo = document.getElementById('pageInfo');
@@ -451,6 +473,11 @@ prevBtn.addEventListener('click', function() { if (currentPage > 1) { currentPag
 nextBtn.addEventListener('click', function() { var tp = Math.ceil(filtered.length / pageSize); if (currentPage < tp) { currentPage++; renderTable(); } });
 
 searchInput.addEventListener('input', applyFilters);
+    searchClear.addEventListener('click', function() {
+    searchInput.value = '';
+    searchClear.style.display = 'none';
+    applyFilters();
+});
 typeSelect.addEventListener('change', applyFilters);
 statusSelect.addEventListener('change', applyFilters);
 
